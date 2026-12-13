@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" width="420" height="420">
-  <rect width="420" height="420" fill="#2869B2" rx="72"/>
+  <rect width="420" height="420" fill="#FFFFFF" rx="72"/>
   <!-- table glyph: rounded grid, 256 viewBox scaled into the tile -->
-  <g transform="translate(52.5 52.5) scale(1.2305)" fill="none" stroke="#181A20" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(52.5 52.5) scale(1.2305)" fill="none" stroke="#0A0A0A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
     <rect x="48" y="56" width="160" height="144" rx="14"/>
     <path d="M106.67 56v144M165.33 56v144M48 106.67h160M48 149.33h160"/>
   </g>

@@ -1,44 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
   <defs>
     <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M32 0H0V32" fill="none" stroke="#E6E8ED" stroke-opacity=".045"/>
+      <path d="M32 0H0V32" fill="none" stroke="#0A0A0A" stroke-opacity=".045"/>
     </pattern>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1B1E26"/>
-      <stop offset="1" stop-color="#14161B"/>
-    </linearGradient>
+    <!-- monochrome bg -->
   </defs>
 
-  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="#FAFAFA"/>
   <rect width="1280" height="640" fill="url(#grid)"/>
 
   <!-- Header -->
-  <g font-family="Arial, Helvetica, sans-serif" fill="#E6E8ED">
+  <g font-family="Arial, Helvetica, sans-serif" fill="#0A0A0A">
     <text x="76" y="75" font-size="17" font-weight="700" letter-spacing="3">OPEN.CSV</text>
-    <text x="1204" y="75" text-anchor="end" font-size="12" letter-spacing="2" fill="#7D8492">HIEUDOANM.GITHUB.IO</text>
+    <text x="1204" y="75" text-anchor="end" font-size="12" letter-spacing="2" fill="#737373">HIEUDOANM.GITHUB.IO</text>
   </g>
-  <path d="M76 100H1204" stroke="#E6E8ED" stroke-opacity=".18"/>
+  <path d="M76 100H1204" stroke="#0A0A0A" stroke-opacity=".18"/>
 
   <!-- Logo -->
   <g transform="translate(75 105) scale(0.95)">
-    <rect width="420" height="420" rx="72" fill="#2869B2"/>
-    <g transform="translate(52.5 52.5) scale(1.2305)" fill="none" stroke="#181A20" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="420" height="420" rx="72" fill="#232323"/>
+    <g transform="translate(52.5 52.5) scale(1.2305)" fill="none" stroke="#030303" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
       <rect x="48" y="56" width="160" height="144" rx="14"/>
       <path d="M106.67 56v144M165.33 56v144M48 106.67h160M48 149.33h160"/>
     </g>
   </g>
 
   <!-- Main -->
-  <g font-family="Arial, Helvetica, sans-serif" fill="#E6E8ED">
-    <text x="490" y="190" font-size="16" letter-spacing="3" fill="#7D8492">CSV &amp; SQLITE TOOLKIT</text>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#0A0A0A">
+    <text x="490" y="190" font-size="16" letter-spacing="3" fill="#737373">CSV &amp; SQLITE TOOLKIT</text>
     <text x="484" y="280" font-size="76" font-weight="700" letter-spacing="-4">open.csv</text>
-    <text x="490" y="350" font-size="23" fill="#B0B5C0">Inspect, query and convert tabular data —</text>
-    <text x="490" y="386" font-size="23" fill="#B0B5C0">one Rust binary, no server required.</text>
+    <text x="490" y="350" font-size="23" fill="#555555">Inspect, query and convert tabular data —</text>
+    <text x="490" y="386" font-size="23" fill="#555555">one Rust binary, no server required.</text>
   </g>
 
   <!-- Footer -->
-  <path d="M76 570H1204" stroke="#E6E8ED" stroke-opacity=".18"/>
-  <g font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#7D8492" letter-spacing="1.5">
+  <path d="M76 570H1204" stroke="#0A0A0A" stroke-opacity=".18"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#737373" letter-spacing="1.5">
     <text x="76" y="598">RUST · CLI · MIT</text>
     <text x="1204" y="598" text-anchor="end">HIEUDOANM.GITHUB.IO/OPEN.CSV/</text>
   </g>
