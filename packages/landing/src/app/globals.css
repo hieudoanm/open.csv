@@ -2,15 +2,13 @@
 @import 'highlight.js/styles/github-dark.min.css';
 @plugin '@tailwindcss/typography';
 
-@plugin 'daisyui' {
-  themes:
-    open-csv-dark --default,
-    open-csv-light;
-}
+@plugin 'daisyui' {  themes:
+    open-csv-light --default,
+    open-csv-dark;}
 
 @plugin 'daisyui/theme' {
   name: 'open-csv-light';
-  default: false;
+  default: true;
   prefersdark: false;
   color-scheme: 'light';
   --color-base-100: oklch(1 0 0);
@@ -66,7 +64,7 @@
 
 @plugin 'daisyui/theme' {
   name: 'open-csv-dark';
-  default: true;
+  default: false;
   prefersdark: true;
   color-scheme: 'dark';
   --color-base-100: oklch(0.14 0 0);
@@ -114,15 +112,7 @@
 
 /* ---------- outline buttons: soften so they don't overpower ---------- */
 
-.btn-outline {
-  border-color: color-mix(in oklab, currentColor 30%, transparent);
-  color: color-mix(in oklab, currentColor 80%, transparent);
-}
 
-.btn-outline:hover {
-  border-color: color-mix(in oklab, currentColor 50%, transparent);
-  background-color: color-mix(in oklab, currentColor 8%, transparent);
-}
 
 /* Fully-rounded, flat buttons (ollama.com style) */
 .btn {
@@ -143,8 +133,8 @@ main {
 /* Terminals stay dark in every theme: re-scope the neutral tokens that
    .mockup-code reads. */
 .mockup-code {
-  --color-neutral: oklch(0.7 0 0);
-  --color-neutral-content: oklch(0.12 0 0);
+  --color-neutral: oklch(0.15 0 0);
+  --color-neutral-content: oklch(0.95 0 0);
 }
 
 /* Terminal's dim token uses base-content — invisible on the dark bg. */
