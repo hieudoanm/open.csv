@@ -205,7 +205,7 @@ jobs:
           merge-multiple: true
 
       - name: Create rolling release
-        uses: softprops/action-gh-release@v3.0.5
+        uses: softprops/action-gh-release@v3.0.6
         with:
           tag_name: latest
           name: latest
