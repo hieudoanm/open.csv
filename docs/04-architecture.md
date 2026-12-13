@@ -4,11 +4,11 @@
 
 | Crate            | Role                                                        |
 | ---------------- | ----------------------------------------------------------- |
-| `tablebase-core` | Library: CSV parsing/dialect sniffing, column stats, SQLite helpers |
-| `tablebase-cli`  | Thin clap layer exposing `csv` and `sqlite` subcommands     |
+| `open-csv-core` | Library: CSV parsing/dialect sniffing, column stats, SQLite helpers |
+| `open-csv-cli`  | Thin clap layer exposing `csv` and `sqlite` subcommands     |
 
-Dependency direction is one-way: `tablebase-cli` → `tablebase-core`. All
-business logic lives in `tablebase-core`; the CLI only parses arguments and
+Dependency direction is one-way: `open-csv-cli` → `open-csv-core`. All
+business logic lives in `open-csv-core`; the CLI only parses arguments and
 formats output.
 
 ## Key design rules

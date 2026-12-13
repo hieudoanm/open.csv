@@ -1,7 +1,7 @@
 # 09 — Testing Strategy
 
-- **Rust** — `cargo test --workspace` covers `tablebase-core` (sniffing,
-  stats, SQLite helpers) and `tablebase-cli` end-to-end; CI smoke-tests
+- **Rust** — `cargo test --workspace` covers `open-csv-core` (sniffing,
+  stats, SQLite helpers) and `open-csv-cli` end-to-end; CI smoke-tests
   the release binary (`csv inspect` on a fixture).
 - **Determinism** — identical inputs must produce identical output;
   snapshot/`--json` comparisons are the regression net.

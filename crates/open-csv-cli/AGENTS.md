@@ -1,7 +1,7 @@
-# tablebase-cli — Agent Guide
+# open-csv-cli — Agent Guide
 
 Binary crate: clap parsing, file existence checks, output formatting,
-exit codes. All real work happens in `tablebase-core` — keep it that way.
+exit codes. All real work happens in `open-csv-core` — keep it that way.
 
 ## Conventions
 
@@ -13,7 +13,7 @@ exit codes. All real work happens in `tablebase-core` — keep it that way.
 ## Validation
 
 ```bash
-cargo build -p tablebase-cli
-cargo run -p tablebase-cli -- csv inspect file.csv
-cargo clippy -p tablebase-cli --all-targets -- -D warnings
+cargo build -p open-csv-cli
+cargo run -p open-csv-cli -- csv inspect file.csv
+cargo clippy -p open-csv-cli --all-targets -- -D warnings
 ```

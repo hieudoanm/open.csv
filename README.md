@@ -1,32 +1,32 @@
-# tablebase
+# OpenCSV
 
-[![CI](https://github.com/hieudoanm/tablebase/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/hieudoanm/tablebase/actions/workflows/ci.yaml?branch=master) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/hieudoanm/open.csv/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/hieudoanm/open.csv/actions/workflows/ci.yaml?branch=master) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Topics: `csv`, `sqlite`, `tsv`, `cli`, `rust`, `data-tools`, `vscode`, `zed`, `jetbrains`
 
 > Inspect, profile, query and convert CSV/TSV files and SQLite databases — one Rust binary, plus editor extensions and browser editors.
 
-`tablebase` is a CSV & SQLite toolkit: a single static Rust binary for the
+`open-csv` is a CSV & SQLite toolkit: a single static Rust binary for the
 terminal, editor extensions that replace the usual CSV-extension stack
 (rainbow columns, table inspect, SQLite queries), and two spreadsheet editors
 that run entirely in the browser.
 
 ```bash
-tablebase csv inspect sales.csv
-tablebase csv stats sales.csv --json
-tablebase csv query sales.csv --sql "SELECT region, SUM(units) FROM sales GROUP BY region"
-tablebase csv to-sqlite sales.csv warehouse.db
-tablebase sqlite tables warehouse.db
-tablebase sqlite export warehouse.db revenue out.csv
+open-csv csv inspect sales.csv
+open-csv csv stats sales.csv --json
+open-csv csv query sales.csv --sql "SELECT region, SUM(units) FROM sales GROUP BY region"
+open-csv csv to-sqlite sales.csv warehouse.db
+open-csv sqlite tables warehouse.db
+open-csv sqlite export warehouse.db revenue out.csv
 ```
 
 ## Packages
 
 | Path | What |
 | ---- | ---- |
-| `crates/tablebase-core` | Rust library — CSV sniffing/stats, SQLite helpers (`rusqlite`) |
-| `crates/tablebase-cli` | `tablebase` binary — thin clap layer over `tablebase-core` |
-| `packages/landing` | Next.js static site → GitHub Pages (`/tablebase/`) |
+| `crates/open-csv-core` | Rust library — CSV sniffing/stats, SQLite helpers (`rusqlite`) |
+| `crates/open-csv-cli` | `open-csv` binary — thin clap layer over `open-csv-core` |
+| `packages/landing` | Next.js static site → GitHub Pages (`/open.csv/`) |
 | `packages/extensions/editors/vscode` | VS Code extension — rainbow columns, inspect/stats, CLI bridge |
 | `packages/extensions/editors/zed` | Zed extension — CSV slash commands (wasm) |
 | `packages/extensions/editors/jetbrains` | IntelliJ plugin — CSV/SQLite actions via the CLI |
@@ -38,26 +38,26 @@ monorepo.
 ## CLI
 
 ```bash
-cargo install --path crates/tablebase-cli   # or: make install
+cargo install --path crates/open-csv-cli   # or: make install
 ```
 
 ```text
-tablebase csv inspect <file>     # delimiter, rows, columns, header
-tablebase csv head <file> [-n N] # first N rows
-tablebase csv stats <file>       # per-column fill/numeric/min/max/distinct
-tablebase csv query <file> --sql "…"   # SQL over the CSV (in-memory SQLite)
-tablebase csv to-sqlite <file> <db>    # import CSV → SQLite
-tablebase sqlite tables <db>
-tablebase sqlite schema <db> [table]
-tablebase sqlite query <db> <sql> [--limit N]
-tablebase sqlite exec <db> <sql>
-tablebase sqlite import <db> <file.csv> [--table t] [--append]
-tablebase sqlite export <db> <table|SELECT …> <out.csv>   # '-' = stdout
-tablebase sqlite rows <db> <table> [--limit N]            # JSON rows
-tablebase sqlite update <db> <table> --rowid N --set col=value
-tablebase sqlite insert <db> <table> --set col=value
-tablebase sqlite delete <db> <table> --rowid N
-tablebase sqlite dbml <db> [-o file.dbml]                  # DBML schema
+open-csv csv inspect <file>     # delimiter, rows, columns, header
+open-csv csv head <file> [-n N] # first N rows
+open-csv csv stats <file>       # per-column fill/numeric/min/max/distinct
+open-csv csv query <file> --sql "…"   # SQL over the CSV (in-memory SQLite)
+open-csv csv to-sqlite <file> <db>    # import CSV → SQLite
+open-csv sqlite tables <db>
+open-csv sqlite schema <db> [table]
+open-csv sqlite query <db> <sql> [--limit N]
+open-csv sqlite exec <db> <sql>
+open-csv sqlite import <db> <file.csv> [--table t] [--append]
+open-csv sqlite export <db> <table|SELECT …> <out.csv>   # '-' = stdout
+open-csv sqlite rows <db> <table> [--limit N]            # JSON rows
+open-csv sqlite update <db> <table> --rowid N --set col=value
+open-csv sqlite insert <db> <table> --set col=value
+open-csv sqlite delete <db> <table> --rowid N
+open-csv sqlite dbml <db> [-o file.dbml]                  # DBML schema
 ```
 
 `inspect`, `stats` and `sqlite query` emit JSON with `--json`/by default so
@@ -69,17 +69,17 @@ automatically; override with `-d`.
 All three extensions target the same job: **replace Edit CSV + Rainbow CSV**
 with one toolkit.
 
-- **VS Code** (`tablebase-vscode`): per-column rainbow highlighting
+- **VS Code** (`open-csv-vscode`): per-column rainbow highlighting
   (contributed theme colors), CSV/TSV language contributions, shape inspect,
   column stats, an **editable SQLite custom editor** (open any `.db`/`.sqlite`
   file — browse tables, edit cells, add/delete rows), DBML export, and
-  `csv to-sqlite` / `sqlite *` commands that shell out to the `tablebase`
-  CLI (`tablebase.cliPath` setting).
-- **Zed** (`tablebase-zed`): wasm extension with `/tablebase-*` slash
+  `csv to-sqlite` / `sqlite *` commands that shell out to the `open-csv`
+  CLI (`opencsv.cliPath` setting).
+- **Zed** (`open-csv-zed`): wasm extension with `/open-csv-*` slash
   commands — CSV inspect/head/stats parsed in-process, plus
-  `/tablebase-sqlite-{tables,rows,dbml,update,insert,delete}` delegated to
-  the `tablebase` CLI on PATH.
-- **JetBrains** (`tablebase-jetbrains`): Tools-menu actions for CSV inspect,
+  `/open-csv-sqlite-{tables,rows,dbml,update,insert,delete}` delegated to
+  the `open-csv` CLI on PATH.
+- **JetBrains** (`open-csv-jetbrains`): Tools-menu actions for CSV inspect,
   stats, SQLite import/tables/schema/query/export, an editable **SQLite
   table browser** dialog, and DBML generation — all via the CLI.
 

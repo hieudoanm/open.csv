@@ -1,5 +1,5 @@
 // Bundle the extension to a single CJS file — the extension host has no
-// bundler at runtime. No wasm/assets to copy for tablebase.
+// bundler at runtime. No wasm/assets to copy for OpenCSV.
 
 import { build } from 'esbuild';
 import path from 'node:path';

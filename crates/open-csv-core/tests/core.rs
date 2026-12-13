@@ -1,11 +1,11 @@
 use std::io::Write;
 use std::path::PathBuf;
 
-use tablebase_core::csv as core_csv;
-use tablebase_core::sqlite::SqliteDb;
+use open_csv_core::csv as core_csv;
+use open_csv_core::sqlite::SqliteDb;
 
 fn write_tmp(name: &str, contents: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("tablebase-test-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("open-csv-test-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(name);
     let mut f = std::fs::File::create(&path).unwrap();
@@ -63,7 +63,7 @@ fn stats_counts_numeric_columns() {
 fn sqlite_roundtrip_import_export() {
     let csv_path = write_tmp("rt.csv", "id,name\n1,alice\n2,bob\n");
     let db_path = std::env::temp_dir()
-        .join(format!("tablebase-test-{}", std::process::id()))
+        .join(format!("open-csv-test-{}", std::process::id()))
         .join("rt.db");
     let _ = std::fs::remove_file(&db_path);
 
@@ -136,7 +136,7 @@ fn dbml_generation() {
     conn.execute("CREATE INDEX idx_orders_total ON orders(total)")
         .unwrap();
 
-    let dbml = tablebase_core::dbml::generate(&conn).unwrap();
+    let dbml = open_csv_core::dbml::generate(&conn).unwrap();
     assert!(dbml.contains("Table users {"), "{dbml}");
     assert!(dbml.contains("id INTEGER [pk]"), "{dbml}");
     assert!(dbml.contains("name TEXT [not null]"), "{dbml}");
@@ -152,15 +152,15 @@ fn dbml_generation() {
 #[test]
 fn quote_ident_escapes() {
     assert_eq!(
-        tablebase_core::sqlite::quote_ident("plain_name").unwrap(),
+        open_csv_core::sqlite::quote_ident("plain_name").unwrap(),
         "plain_name"
     );
     assert_eq!(
-        tablebase_core::sqlite::quote_ident("weird name").unwrap(),
+        open_csv_core::sqlite::quote_ident("weird name").unwrap(),
         "\"weird name\""
     );
     assert_eq!(
-        tablebase_core::sqlite::quote_ident("a\"b").unwrap(),
+        open_csv_core::sqlite::quote_ident("a\"b").unwrap(),
         "\"a\"\"b\""
     );
 }

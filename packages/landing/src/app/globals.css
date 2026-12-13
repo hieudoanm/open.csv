@@ -4,12 +4,12 @@
 
 @plugin 'daisyui' {
   themes:
-    tablebase-dark --default,
-    tablebase-light;
+    open-csv-dark --default,
+    open-csv-light;
 }
 
 @plugin 'daisyui/theme' {
-  name: 'tablebase-light';
+  name: 'open-csv-light';
   default: false;
   prefersdark: false;
   color-scheme: 'light';
@@ -72,7 +72,7 @@
 }
 
 @plugin 'daisyui/theme' {
-  name: 'tablebase-dark';
+  name: 'open-csv-dark';
   default: true;
   prefersdark: true;
   color-scheme: 'dark';
@@ -114,12 +114,12 @@
 }
 
 /* theme toggle icons: moon shows in light mode, sun in dark mode */
-[data-theme='tablebase-dark'] .theme-icon-moon,
-[data-theme='tablebase-light'] .theme-icon-sun {
+[data-theme='open-csv-dark'] .theme-icon-moon,
+[data-theme='open-csv-light'] .theme-icon-sun {
   display: none;
 }
 
-[data-theme='tablebase-dark'] .prose {
+[data-theme='open-csv-dark'] .prose {
   --tw-prose-lead: #B0B5C0;
   --tw-prose-counters: #7D8492;
   --tw-prose-quotes: #B0B5C0;

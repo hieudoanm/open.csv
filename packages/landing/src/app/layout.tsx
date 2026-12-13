@@ -6,11 +6,11 @@ import Navbar from '@/components/molecules/Navbar';
 import { BASE } from '@/lib/paths';
 import './globals.css';
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('tablebase-theme');if(!t){t='tablebase-dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('open-csv-theme');if(!t){t='open-csv-dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
 
 const inter = Inter({ subsets: ['latin'] });
 
-const GITHUB = 'https://github.com/hieudoanm/tablebase';
+const GITHUB = 'https://github.com/hieudoanm/open.csv';
 const LOGO = `${BASE}/logo.svg`;
 
 const NAV_LINKS: { label: string; href: string }[] = [
@@ -21,13 +21,13 @@ const NAV_LINKS: { label: string; href: string }[] = [
 ];
 
 const DESCRIPTION =
-  'tablebase — a CSV and SQLite toolkit in a single Rust binary. Inspect, profile, query and convert delimited files and SQLite databases from the terminal.';
+  'OpenCSV — a CSV and SQLite toolkit in a single Rust binary. Inspect, profile, query and convert delimited files and SQLite databases from the terminal.';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://hieudoanm.github.io/tablebase/'),
+  metadataBase: new URL('https://hieudoanm.github.io/open.csv/'),
   title: {
-    default: 'tablebase — CSV & SQLite toolkit',
-    template: '%s — tablebase',
+    default: 'OpenCSV — CSV & SQLite toolkit',
+    template: '%s — OpenCSV',
   },
   description: DESCRIPTION,
   keywords: [
@@ -41,11 +41,11 @@ export const metadata: Metadata = {
   authors: [{ name: 'Hieu Doan', url: 'https://hieudoanm.github.io' }],
   category: 'developer tools',
   openGraph: {
-    siteName: 'tablebase',
+    siteName: 'OpenCSV',
     type: 'website',
-    title: 'tablebase — CSV & SQLite toolkit',
+    title: 'OpenCSV — CSV & SQLite toolkit',
     description: DESCRIPTION,
-    url: 'https://hieudoanm.github.io/tablebase/',
+    url: 'https://hieudoanm.github.io/open.csv/',
   },
   twitter: { card: 'summary' },
   icons: {
@@ -58,22 +58,22 @@ const JSON_LD = {
   '@graph': [
     {
       '@type': 'WebSite',
-      name: 'tablebase',
-      url: 'https://hieudoanm.github.io/tablebase/',
+      name: 'OpenCSV',
+      url: 'https://hieudoanm.github.io/open.csv/',
       description: DESCRIPTION,
     },
     {
       '@type': 'SoftwareApplication',
-      name: 'tablebase',
+      name: 'OpenCSV',
       applicationCategory: 'DeveloperApplication',
       operatingSystem: 'macOS, Linux, Windows',
-      url: 'https://hieudoanm.github.io/tablebase/',
+      url: 'https://hieudoanm.github.io/open.csv/',
       description: DESCRIPTION,
     },
     {
       '@type': 'SoftwareSourceCode',
-      name: 'tablebase',
-      codeRepository: 'https://github.com/hieudoanm/tablebase',
+      name: 'OpenCSV',
+      codeRepository: 'https://github.com/hieudoanm/open.csv',
       programmingLanguage: 'Rust',
       license: 'https://opensource.org/licenses/MIT',
     },
@@ -87,7 +87,7 @@ interface RootLayoutProps {
 const RootLayout: FC<RootLayoutProps> = ({ children }) => (
   <html
     lang="en"
-    data-theme="tablebase-dark"
+    data-theme="open-csv-dark"
     className={inter.className}
     suppressHydrationWarning>
     <body
@@ -99,14 +99,14 @@ const RootLayout: FC<RootLayoutProps> = ({ children }) => (
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
       />
       <Navbar
-        name="tablebase"
+        name="OpenCSV"
         logoSrc={LOGO}
         links={NAV_LINKS}
         githubUrl={GITHUB}
       />
       {children}
       <Footer
-        name="tablebase"
+        name="OpenCSV"
         tagline="CSV & SQLite toolkit · MIT licensed"
         githubUrl={GITHUB}
       />

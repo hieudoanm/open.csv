@@ -1,17 +1,17 @@
 # 00 — Overview
 
-Product vision and scope for `tablebase`.
+Product vision and scope for `open-csv`.
 
-`tablebase` is a CSV and SQLite toolkit in a single Rust binary. It exists to
+`open-csv` is a CSV and SQLite toolkit in a single Rust binary. It exists to
 replace the pile of one-off scripts people write to answer simple questions
 about tabular data:
 
-- "What does this CSV actually look like?" → `tablebase csv inspect`
-- "Give me per-column stats" → `tablebase csv stats`
-- "Run a quick GROUP BY without importing anything" → `tablebase csv query`
-- "Load this CSV into my database" → `tablebase sqlite import` /
-  `tablebase csv to-sqlite`
-- "Dump this table back out" → `tablebase sqlite export`
+- "What does this CSV actually look like?" → `open-csv csv inspect`
+- "Give me per-column stats" → `open-csv csv stats`
+- "Run a quick GROUP BY without importing anything" → `open-csv csv query`
+- "Load this CSV into my database" → `open-csv sqlite import` /
+  `open-csv csv to-sqlite`
+- "Dump this table back out" → `open-csv sqlite export`
 
 Design goals:
 

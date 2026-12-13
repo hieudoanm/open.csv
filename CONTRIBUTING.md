@@ -1,14 +1,14 @@
-# Contributing to tablebase
+# Contributing to open-csv
 
-Thanks for contributing to tablebase — a CSV and SQLite toolkit in a single
+Thanks for contributing to open-csv — a CSV and SQLite toolkit in a single
 Rust binary.
 
 ## Repository layout
 
-- `crates/tablebase-core` — library: CSV parsing and dialect sniffing,
+- `crates/open-csv-core` — library: CSV parsing and dialect sniffing,
   per-column statistics, SQLite helpers.
-- `crates/tablebase-cli` — the `tablebase` binary (clap). Thin layer; all
-  logic lives in `tablebase-core`.
+- `crates/open-csv-cli` — the `open-csv` binary (clap). Thin layer; all
+  logic lives in `open-csv-core`.
 - `packages/landing` — Next.js static-export site deployed to GitHub Pages.
 - `packages/extensions/editors/` — editor extensions (VS Code, Zed,
   JetBrains), work in progress.
@@ -19,8 +19,8 @@ Rust binary.
 
 ## Ground rules
 
-- Keep `tablebase-cli` thin — parsing and formatting only; business logic
-  belongs in `tablebase-core`.
+- Keep `open-csv-cli` thin — parsing and formatting only; business logic
+  belongs in `open-csv-core`.
 - SQLite is the query engine: prefer real SQL over bespoke expression
   languages.
 - Machine-readable output (`--json`) must stay stable — scripts depend on it.

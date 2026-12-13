@@ -1,4 +1,4 @@
-//! CSV inspection and SQLite helpers shared by the `tablebase` CLI and the
+//! CSV inspection and SQLite helpers shared by the `open-csv` CLI and the
 //! editor extensions.
 
 pub mod csv;

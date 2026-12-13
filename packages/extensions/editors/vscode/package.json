@@ -1,7 +1,7 @@
 {
-  "name": "tablebase-vscode",
-  "displayName": "tablebase",
-  "description": "CSV/TSV and SQLite tools: dialect sniffing, rainbow column highlighting, stats and tablebase CLI commands \u2014 a Rainbow CSV / Edit CSV replacement",
+  "name": "open-csv-vscode",
+  "displayName": "OpenCSV",
+  "description": "CSV/TSV and SQLite tools: dialect sniffing, rainbow column highlighting, stats and open-csv CLI commands \u2014 a Rainbow CSV / Edit CSV replacement",
   "version": "0.0.1",
   "private": true,
   "icon": "images/icon.png",
@@ -14,11 +14,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hieudoanm/tablebase.git"
+    "url": "git+https://github.com/hieudoanm/open.csv.git"
   },
-  "homepage": "https://github.com/hieudoanm/tablebase",
+  "homepage": "https://github.com/hieudoanm/open.csv",
   "bugs": {
-    "url": "https://github.com/hieudoanm/tablebase/issues"
+    "url": "https://github.com/hieudoanm/open.csv/issues"
   },
   "categories": [
     "Other",
@@ -31,7 +31,7 @@
     "sqlite",
     "table",
     "rainbow",
-    "tablebase"
+    "open-csv"
   ],
   "packageManager": "pnpm@12.29.0",
   "engines": {
@@ -44,8 +44,8 @@
     "onLanguage:tsv",
     "onLanguage:sql",
     "onLanguage:sqlite",
-    "onCustomEditor:tablebase.sqliteEditor",
-    "onCustomEditor:tablebase.csvEditor"
+    "onCustomEditor:opencsv.sqliteEditor",
+    "onCustomEditor:opencsv.csvEditor"
   ],
   "contributes": {
     "languages": [
@@ -74,8 +74,8 @@
     ],
     "colors": [
       {
-        "id": "tablebase.rainbow.0",
-        "description": "tablebase rainbow column 0",
+        "id": "opencsv.rainbow.0",
+        "description": "OpenCSV rainbow column 0",
         "defaults": {
           "light": "#e3f2fd",
           "dark": "#0d47a1",
@@ -83,8 +83,8 @@
         }
       },
       {
-        "id": "tablebase.rainbow.1",
-        "description": "tablebase rainbow column 1",
+        "id": "opencsv.rainbow.1",
+        "description": "OpenCSV rainbow column 1",
         "defaults": {
           "light": "#e8f5e9",
           "dark": "#1b5e20",
@@ -92,8 +92,8 @@
         }
       },
       {
-        "id": "tablebase.rainbow.2",
-        "description": "tablebase rainbow column 2",
+        "id": "opencsv.rainbow.2",
+        "description": "OpenCSV rainbow column 2",
         "defaults": {
           "light": "#fff3e0",
           "dark": "#e65100",
@@ -101,8 +101,8 @@
         }
       },
       {
-        "id": "tablebase.rainbow.3",
-        "description": "tablebase rainbow column 3",
+        "id": "opencsv.rainbow.3",
+        "description": "OpenCSV rainbow column 3",
         "defaults": {
           "light": "#fce4ec",
           "dark": "#880e4f",
@@ -110,8 +110,8 @@
         }
       },
       {
-        "id": "tablebase.rainbow.4",
-        "description": "tablebase rainbow column 4",
+        "id": "opencsv.rainbow.4",
+        "description": "OpenCSV rainbow column 4",
         "defaults": {
           "light": "#f3e5f5",
           "dark": "#4a148c",
@@ -119,8 +119,8 @@
         }
       },
       {
-        "id": "tablebase.rainbow.5",
-        "description": "tablebase rainbow column 5",
+        "id": "opencsv.rainbow.5",
+        "description": "OpenCSV rainbow column 5",
         "defaults": {
           "light": "#e0f7fa",
           "dark": "#006064",
@@ -128,8 +128,8 @@
         }
       },
       {
-        "id": "tablebase.rainbow.6",
-        "description": "tablebase rainbow column 6",
+        "id": "opencsv.rainbow.6",
+        "description": "OpenCSV rainbow column 6",
         "defaults": {
           "light": "#fffde7",
           "dark": "#f57f17",
@@ -137,8 +137,8 @@
         }
       },
       {
-        "id": "tablebase.rainbow.7",
-        "description": "tablebase rainbow column 7",
+        "id": "opencsv.rainbow.7",
+        "description": "OpenCSV rainbow column 7",
         "defaults": {
           "light": "#efebe9",
           "dark": "#3e2723",
@@ -146,8 +146,8 @@
         }
       },
       {
-        "id": "tablebase.rainbow.8",
-        "description": "tablebase rainbow column 8",
+        "id": "opencsv.rainbow.8",
+        "description": "OpenCSV rainbow column 8",
         "defaults": {
           "light": "#e8eaf6",
           "dark": "#283593",
@@ -155,8 +155,8 @@
         }
       },
       {
-        "id": "tablebase.rainbow.9",
-        "description": "tablebase rainbow column 9",
+        "id": "opencsv.rainbow.9",
+        "description": "OpenCSV rainbow column 9",
         "defaults": {
           "light": "#f1f8e9",
           "dark": "#33691e",
@@ -164,8 +164,8 @@
         }
       },
       {
-        "id": "tablebase.rainbow.10",
-        "description": "tablebase rainbow column 10",
+        "id": "opencsv.rainbow.10",
+        "description": "OpenCSV rainbow column 10",
         "defaults": {
           "light": "#e0f2f1",
           "dark": "#004d40",
@@ -173,8 +173,8 @@
         }
       },
       {
-        "id": "tablebase.rainbow.11",
-        "description": "tablebase rainbow column 11",
+        "id": "opencsv.rainbow.11",
+        "description": "OpenCSV rainbow column 11",
         "defaults": {
           "light": "#fbe9e7",
           "dark": "#bf360c",
@@ -184,50 +184,50 @@
     ],
     "commands": [
       {
-        "command": "tablebase.inspectCsv",
+        "command": "opencsv.inspectCsv",
         "title": "Inspect CSV/TSV",
-        "category": "tablebase"
+        "category": "OpenCSV"
       },
       {
-        "command": "tablebase.statsCsv",
+        "command": "opencsv.statsCsv",
         "title": "CSV Column Stats",
-        "category": "tablebase"
+        "category": "OpenCSV"
       },
       {
-        "command": "tablebase.toggleRainbow",
+        "command": "opencsv.toggleRainbow",
         "title": "Toggle Rainbow Columns",
-        "category": "tablebase"
+        "category": "OpenCSV"
       },
       {
-        "command": "tablebase.csvToSqlite",
+        "command": "opencsv.csvToSqlite",
         "title": "Import CSV into SQLite\u2026",
-        "category": "tablebase"
+        "category": "OpenCSV"
       },
       {
-        "command": "tablebase.sqliteTables",
+        "command": "opencsv.sqliteTables",
         "title": "List SQLite Tables\u2026",
-        "category": "tablebase"
+        "category": "OpenCSV"
       },
       {
-        "command": "tablebase.sqliteQuery",
+        "command": "opencsv.sqliteQuery",
         "title": "Query SQLite Database\u2026",
-        "category": "tablebase"
+        "category": "OpenCSV"
       },
       {
-        "command": "tablebase.sqliteExportCsv",
+        "command": "opencsv.sqliteExportCsv",
         "title": "Export SQLite Table to CSV\u2026",
-        "category": "tablebase"
+        "category": "OpenCSV"
       },
       {
-        "command": "tablebase.sqliteDbml",
+        "command": "opencsv.sqliteDbml",
         "title": "Generate DBML from SQLite\u2026",
-        "category": "tablebase"
+        "category": "OpenCSV"
       }
     ],
     "customEditors": [
       {
-        "viewType": "tablebase.csvEditor",
-        "displayName": "tablebase CSV Editor",
+        "viewType": "opencsv.csvEditor",
+        "displayName": "OpenCSV CSV Editor",
         "selector": [
           {
             "filenamePattern": "*.csv"
@@ -239,8 +239,8 @@
         "priority": "default"
       },
       {
-        "viewType": "tablebase.sqliteEditor",
-        "displayName": "tablebase SQLite Editor",
+        "viewType": "opencsv.sqliteEditor",
+        "displayName": "OpenCSV SQLite Editor",
         "selector": [
           {
             "filenamePattern": "*.sqlite"
@@ -262,19 +262,19 @@
       }
     ],
     "configuration": {
-      "title": "tablebase",
+      "title": "OpenCSV",
       "properties": {
-        "tablebase.cliPath": {
+        "opencsv.cliPath": {
           "type": "string",
-          "default": "tablebase",
-          "description": "Path to the tablebase CLI used by the database commands"
+          "default": "open-csv",
+          "description": "Path to the open-csv CLI used by the database commands"
         },
-        "tablebase.rainbow.enabled": {
+        "opencsv.rainbow.enabled": {
           "type": "boolean",
           "default": true,
           "description": "Color CSV/TSV columns with alternating rainbow colors"
         },
-        "tablebase.rainbow.colors": {
+        "opencsv.rainbow.colors": {
           "type": "number",
           "default": 12,
           "minimum": 2,
@@ -291,7 +291,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --cache --write .",
     "format:check": "prettier --cache --check .",
-    "package": "pnpm build && rimraf build && mkdir -p build && vsce package --no-dependencies --out build/extension-vscode-tablebase.vsix",
+    "package": "pnpm build && rimraf build && mkdir -p build && vsce package --no-dependencies --out build/extension-vscode-open-csv.vsix",
     "clean": "rimraf dist build"
   },
   "devDependencies": {

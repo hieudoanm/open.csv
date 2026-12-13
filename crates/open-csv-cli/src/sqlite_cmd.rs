@@ -1,9 +1,9 @@
-//! `tablebase sqlite` subcommands.
+//! `open-csv sqlite` subcommands.
 
 use std::path::PathBuf;
 
 use clap::Subcommand;
-use tablebase_core::sqlite::{SqliteDb, quote_ident};
+use open_csv_core::sqlite::{SqliteDb, quote_ident};
 
 use crate::{DelimiterArg, csv_cmd::Result, must_exist};
 
@@ -56,7 +56,7 @@ pub enum SqliteCommand {
         #[arg(long)]
         limit: Option<usize>,
     },
-    /// Update one cell: `tablebase sqlite update db t --rowid N --set col=value`.
+    /// Update one cell: `open-csv sqlite update db t --rowid N --set col=value`.
     /// Values are parsed as JSON when possible (`12`, `1.5`, `true`, `null`,
     /// `"text"`), otherwise stored as TEXT.
     Update {
@@ -218,7 +218,7 @@ pub fn run(command: SqliteCommand) -> Result<()> {
         SqliteCommand::Dbml { db, out } => {
             let db = must_exist(&db, "database")?;
             let conn = SqliteDb::open(&db, false)?;
-            let dbml = tablebase_core::dbml::generate(&conn)?;
+            let dbml = open_csv_core::dbml::generate(&conn)?;
             match out {
                 Some(path) => {
                     std::fs::write(&path, &dbml)?;
@@ -302,7 +302,7 @@ fn import_csv(
     table: &str,
     append: bool,
 ) -> Result<()> {
-    use tablebase_core::csv as core_csv;
+    use open_csv_core::csv as core_csv;
     let info = core_csv::inspect(file, delim)?;
     let records = core_csv::read_records(file, delim)?;
     if records.is_empty() {

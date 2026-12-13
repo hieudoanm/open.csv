@@ -1,8 +1,8 @@
-# tablebase — CSV & SQLite toolkit
+# open-csv — CSV & SQLite toolkit
 # Common tasks: make help
 
 CARGO ?= cargo
-TABLEBASE ?= $(CARGO) run --release -p tablebase-cli --
+OPEN_CSV ?= $(CARGO) run --release -p open-csv-cli --
 
 .PHONY: help build release cli test lint fmt fmt-check clippy ci \
         landing extensions clean install
@@ -14,13 +14,13 @@ help: ## Show this help
 build: ## Debug build (workspace)
 	$(CARGO) build
 
-release: ## Release build of the tablebase CLI
-	$(CARGO) build --release -p tablebase-cli
+release: ## Release build of the open-csv CLI
+	$(CARGO) build --release -p open-csv-cli
 
 cli: release ## Build + smoke-test the CLI
-	./target/release/tablebase --help
-	./target/release/tablebase csv --help
-	./target/release/tablebase sqlite --help
+	./target/release/open-csv --help
+	./target/release/open-csv csv --help
+	./target/release/open-csv sqlite --help
 
 landing: ## Build the landing site (Next.js static export) → packages/landing/out
 	pnpm -C packages/landing install --frozen-lockfile
@@ -49,8 +49,8 @@ extensions: ## Build all three editor extensions
 ci: ## Reproduce the CI flow locally (./scripts/ci.sh)
 	./scripts/ci.sh
 
-install: release ## Install tablebase to ~/.local/bin
-	cp target/release/tablebase $${HOME}/.local/bin/tablebase
+install: release ## Install open-csv to ~/.local/bin
+	cp target/release/open-csv $${HOME}/.local/bin/open-csv
 
 clean: ## Remove build outputs
 	$(CARGO) clean

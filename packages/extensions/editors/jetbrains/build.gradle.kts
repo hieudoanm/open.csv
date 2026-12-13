@@ -6,7 +6,7 @@ plugins {
     id("org.jetbrains.kotlinx.kover") version "0.9.11"
 }
 
-group = "io.github.hieudoanm.tablebase.idea"
+group = "io.github.hieudoanm.opencsv.idea"
 version = "0.0.1"
 
 repositories {
@@ -39,8 +39,8 @@ kover {
         filters {
             excludes {
                 classes(
-                    "com.tablebase.idea.TablebaseSettings*",
-                    "com.tablebase.idea.actions.*",
+                    "com.opencsv.idea.OpenCsvSettings*",
+                    "com.opencsv.idea.actions.*",
                 )
             }
         }
@@ -55,14 +55,14 @@ kover {
 
 intellijPlatform {
     pluginConfiguration {
-        id = "io.github.hieudoanm.tablebase.idea"
-        name = "tablebase — CSV & SQLite Toolkit"
+        id = "io.github.hieudoanm.opencsv.idea"
+        name = "OpenCSV — CSV & SQLite Toolkit"
         version = "0.0.1"
         description = """
             Inspect, query and convert CSV/TSV files and SQLite databases with
-            the `tablebase` CLI: `tablebase csv inspect|stats|to-sqlite` and
-            `tablebase sqlite tables|schema|query|export`. The CLI path is
-            configurable in Settings → Tools → tablebase.
+            the `open-csv` CLI: `open-csv csv inspect|stats|to-sqlite` and
+            `open-csv sqlite tables|schema|query|export`. The CLI path is
+            configurable in Settings → Tools → OpenCSV.
         """.trimIndent()
         vendor {
             name = "hieudoanm"

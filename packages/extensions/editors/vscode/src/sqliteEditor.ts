@@ -1,10 +1,10 @@
 /** Custom editor for SQLite databases: browse tables and edit rows
- * through the `tablebase` CLI (`sqlite rows|update|insert|delete`). */
+ * through the `open-csv` CLI (`sqlite rows|update|insert|delete`). */
 
 import * as vscode from 'vscode';
-import { runTablebase } from './cli';
+import { runOpenCsv } from './cli';
 
-const VIEW_TYPE = 'tablebase.sqliteEditor';
+const VIEW_TYPE = 'opencsv.sqliteEditor';
 const ROW_LIMIT = 1000;
 
 interface WebviewMessage {
@@ -42,7 +42,7 @@ class SqliteEditorProvider implements vscode.CustomReadonlyEditorProvider {
 
   dispose(): void {}
 
-  /** The webview edits go through the `tablebase` CLI directly, so the
+  /** The webview edits go through the `open-csv` CLI directly, so the
    * document model is just the resource URI — no TextDocument/backup. */
   async openCustomDocument(
     resource: vscode.Uri
@@ -98,7 +98,7 @@ class SqliteEditorProvider implements vscode.CustomReadonlyEditorProvider {
         break;
       case 'updateCell':
         if (msg.table && msg.rowid !== undefined && msg.col && msg.value !== undefined) {
-          const { code, stderr } = await runTablebase(
+          const { code, stderr } = await runOpenCsv(
             [
               'sqlite', 'update', db, msg.table,
               '--rowid', String(msg.rowid),
@@ -116,7 +116,7 @@ class SqliteEditorProvider implements vscode.CustomReadonlyEditorProvider {
         break;
       case 'insertRow':
         if (msg.table) {
-          const { stdout, stderr, code } = await runTablebase(
+          const { stdout, stderr, code } = await runOpenCsv(
             ['sqlite', 'insert', db, msg.table],
             this.output
           );
@@ -134,7 +134,7 @@ class SqliteEditorProvider implements vscode.CustomReadonlyEditorProvider {
         break;
       case 'deleteRow':
         if (msg.table && msg.rowid !== undefined) {
-          const { code, stderr } = await runTablebase(
+          const { code, stderr } = await runOpenCsv(
             ['sqlite', 'delete', db, msg.table, '--rowid', String(msg.rowid)],
             this.output
           );
@@ -147,7 +147,7 @@ class SqliteEditorProvider implements vscode.CustomReadonlyEditorProvider {
         break;
       case 'dbml': {
         const out = db.replace(/\.[^.]+$/, '') + '.dbml';
-        const { code, stderr } = await runTablebase(
+        const { code, stderr } = await runOpenCsv(
           ['sqlite', 'dbml', db, '-o', out],
           this.output
         );
@@ -170,7 +170,7 @@ class SqliteEditorProvider implements vscode.CustomReadonlyEditorProvider {
     resource: vscode.Uri,
     webview: vscode.Webview
   ): Promise<void> {
-    const { stdout, code } = await runTablebase(
+    const { stdout, code } = await runOpenCsv(
       ['sqlite', 'tables', resource.fsPath, '--json'],
       this.output
     );
@@ -191,7 +191,7 @@ class SqliteEditorProvider implements vscode.CustomReadonlyEditorProvider {
     webview: vscode.Webview,
     table: string
   ): Promise<void> {
-    const { stdout, code, stderr } = await runTablebase(
+    const { stdout, code, stderr } = await runOpenCsv(
       ['sqlite', 'rows', db, table, '--limit', String(ROW_LIMIT + 1)],
       this.output
     );

@@ -1,8 +1,8 @@
 {
-  "name": "@tablebase/workspace",
+  "name": "@open-csv/workspace",
   "version": "0.0.1",
   "private": true,
-  "description": "Tablebase",
+  "description": "OpenCsv",
   "license": "MIT",
   "author": {
     "name": "hieudoanm",

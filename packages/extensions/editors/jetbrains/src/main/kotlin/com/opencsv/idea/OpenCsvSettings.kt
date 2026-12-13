@@ -1,24 +1,24 @@
-package com.tablebase.idea
+package com.opencsv.idea
 
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
 
-@State(name = "TablebaseSettings", storages = [Storage("tablebase.xml")])
-class TablebaseSettings : PersistentStateComponent<TablebaseSettings> {
-    var cliPath: String = TablebaseCli.DEFAULT_CLI
+@State(name = "OpenCsvSettings", storages = [Storage("opencsv.xml")])
+class OpenCsvSettings : PersistentStateComponent<OpenCsvSettings> {
+    var cliPath: String = OpenCsvCli.DEFAULT_CLI
 
-    override fun getState(): TablebaseSettings = this
-    override fun loadState(state: TablebaseSettings) {
+    override fun getState(): OpenCsvSettings = this
+    override fun loadState(state: OpenCsvSettings) {
         cliPath = state.cliPath
     }
 
     companion object {
-        val instance: TablebaseSettings
+        val instance: OpenCsvSettings
             get() =
                 ApplicationManager.getApplication()
-                    .getService(TablebaseSettings::class.java)
+                    .getService(OpenCsvSettings::class.java)
 
         var cliPath: String
             get() = instance.cliPath

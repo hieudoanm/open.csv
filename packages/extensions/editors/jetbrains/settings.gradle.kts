@@ -1,1 +1,1 @@
-rootProject.name = "tablebase-jetbrains"
+rootProject.name = "open-csv-jetbrains"

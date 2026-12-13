@@ -1,4 +1,4 @@
-package com.tablebase.idea.actions
+package com.opencsv.idea.actions
 
 import com.intellij.notification.NotificationGroupManager
 import com.intellij.notification.NotificationType
@@ -11,8 +11,8 @@ import com.intellij.openapi.fileChooser.FileChooserDescriptor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.vfs.VirtualFile
-import com.tablebase.idea.TablebaseCli
-import com.tablebase.idea.TablebaseSettings
+import com.opencsv.idea.OpenCsvCli
+import com.opencsv.idea.OpenCsvSettings
 import java.io.File
 
 internal fun notify(
@@ -21,7 +21,7 @@ internal fun notify(
     type: NotificationType = NotificationType.INFORMATION,
 ) {
     ApplicationManager.getApplication().invokeLater {
-        NotificationGroupManager.getInstance().getNotificationGroup("tablebase")
+        NotificationGroupManager.getInstance().getNotificationGroup("open-csv")
             ?.createNotification(message, type)
             ?.notify(project)
     }
@@ -37,7 +37,7 @@ internal fun notifyInfo(project: Project, message: String) =
 private fun selectedFile(e: AnActionEvent): VirtualFile? =
     e.getData(CommonDataKeys.VIRTUAL_FILE)
 
-/** Runs a `tablebase` CLI command off the EDT and reports the outcome. The
+/** Runs a `open-csv` CLI command off the EDT and reports the outcome. The
  * result text is surfaced via [onOutput] (or a balloon notification). */
 internal fun runCli(
     project: Project,
@@ -45,7 +45,7 @@ internal fun runCli(
     onOutput: ((String) -> Unit)? = null,
     onError: ((String) -> Unit)? = null,
 ) {
-    val cmd = listOf(TablebaseSettings.cliPath) + args
+    val cmd = listOf(OpenCsvSettings.cliPath) + args
     ApplicationManager.getApplication().executeOnPooledThread {
         try {
             val pb = ProcessBuilder(cmd).redirectErrorStream(true)
@@ -56,17 +56,17 @@ internal fun runCli(
             ApplicationManager.getApplication().invokeLater {
                 if (code == 0) {
                     if (onOutput != null) onOutput(output)
-                    else notifyInfo(project, "tablebase ${args.first()} succeeded")
+                    else notifyInfo(project, "open-csv ${args.first()} succeeded")
                 } else {
                     val message =
-                        "tablebase ${args.joinToString(" ")} failed (exit $code):\n${output.take(500)}"
+                        "open-csv ${args.joinToString(" ")} failed (exit $code):\n${output.take(500)}"
                     if (onError != null) onError(message) else notifyError(project, message)
                 }
             }
         } catch (ex: Exception) {
             ApplicationManager.getApplication().invokeLater {
                 val message =
-                    "Failed to run tablebase: ${ex.message} — install it or set the CLI path in Settings → Tools → tablebase"
+                    "Failed to run open-csv: ${ex.message} — install it or set the CLI path in Settings → Tools → open-csv"
                 if (onError != null) onError(message) else notifyError(project, message)
             }
         }
@@ -75,7 +75,7 @@ internal fun runCli(
 
 private fun requireCsv(e: AnActionEvent, project: Project): String? {
     val file = selectedFile(e)
-    if (file == null || !TablebaseCli.isCsvFile(file.path)) {
+    if (file == null || !OpenCsvCli.isCsvFile(file.path)) {
         notifyError(project, "Select a .csv or .tsv file first")
         return null
     }
@@ -84,14 +84,14 @@ private fun requireCsv(e: AnActionEvent, project: Project): String? {
 
 private fun requireSqlite(e: AnActionEvent, project: Project): String? {
     val file = selectedFile(e)
-    if (file == null || !TablebaseCli.isSqliteFile(file.path)) {
+    if (file == null || !OpenCsvCli.isSqliteFile(file.path)) {
         notifyError(project, "Select a .db/.sqlite file first")
         return null
     }
     return file.path
 }
 
-/** `tablebase csv inspect <file>` — shape report in a balloon. */
+/** `open-csv csv inspect <file>` — shape report in a balloon. */
 class InspectCsvAction : AnAction(
     "Inspect CSV",
     "Show delimiter, rows, columns and header for the selected CSV/TSV",
@@ -104,13 +104,13 @@ class InspectCsvAction : AnAction(
     override fun actionPerformed(e: AnActionEvent) {
         val project = e.project ?: return
         val path = requireCsv(e, project) ?: return
-        runCli(project, TablebaseCli.inspectArgs(path)) { output ->
+        runCli(project, OpenCsvCli.inspectArgs(path)) { output ->
             notifyInfo(project, output.trim().take(900))
         }
     }
 }
 
-/** `tablebase csv stats <file>` — per-column statistics. */
+/** `open-csv csv stats <file>` — per-column statistics. */
 class CsvStatsAction : AnAction(
     "CSV Column Stats",
     "Per-column fill/numeric/min/max stats for the selected CSV/TSV",
@@ -123,13 +123,13 @@ class CsvStatsAction : AnAction(
     override fun actionPerformed(e: AnActionEvent) {
         val project = e.project ?: return
         val path = requireCsv(e, project) ?: return
-        runCli(project, TablebaseCli.statsArgs(path)) { output ->
+        runCli(project, OpenCsvCli.statsArgs(path)) { output ->
             notifyInfo(project, output.trim().take(900))
         }
     }
 }
 
-/** `tablebase csv to-sqlite <file> <db>` — import the selected CSV into a
+/** `open-csv csv to-sqlite <file> <db>` — import the selected CSV into a
  * database chosen via the file chooser. */
 class CsvToSqliteAction : AnAction(
     "Import CSV into SQLite",
@@ -146,13 +146,13 @@ class CsvToSqliteAction : AnAction(
         val descriptor = FileChooserDescriptor(false, false, true, false, false, false)
             .withTitle("Choose target SQLite database")
         val db = FileChooser.chooseFile(descriptor, project, null) ?: return
-        runCli(project, TablebaseCli.toSqliteArgs(path, db.path)) { output ->
+        runCli(project, OpenCsvCli.toSqliteArgs(path, db.path)) { output ->
             notifyInfo(project, output.trim().lineSequence().lastOrNull() ?: "import finished")
         }
     }
 }
 
-/** `tablebase sqlite tables <db>` on the selected database file. */
+/** `open-csv sqlite tables <db>` on the selected database file. */
 class SqliteTablesAction : AnAction(
     "List SQLite Tables",
     "List tables and row counts in the selected database",
@@ -165,13 +165,13 @@ class SqliteTablesAction : AnAction(
     override fun actionPerformed(e: AnActionEvent) {
         val project = e.project ?: return
         val path = requireSqlite(e, project) ?: return
-        runCli(project, TablebaseCli.tablesArgs(path)) { output ->
+        runCli(project, OpenCsvCli.tablesArgs(path)) { output ->
             notifyInfo(project, output.trim().take(900))
         }
     }
 }
 
-/** `tablebase sqlite schema <db> [table]` on the selected database file. */
+/** `open-csv sqlite schema <db> [table]` on the selected database file. */
 class SqliteSchemaAction : AnAction(
     "Show SQLite Schema",
     "Show CREATE TABLE statements for the selected database",
@@ -190,13 +190,13 @@ class SqliteSchemaAction : AnAction(
             "SQLite Schema",
             null,
         )?.trim()?.ifEmpty { null }
-        runCli(project, TablebaseCli.schemaArgs(path, table)) { output ->
+        runCli(project, OpenCsvCli.schemaArgs(path, table)) { output ->
             notifyInfo(project, output.trim().take(900))
         }
     }
 }
 
-/** `tablebase sqlite query <db> <sql>` — prompts for SQL, prints JSON rows. */
+/** `open-csv sqlite query <db> <sql>` — prompts for SQL, prints JSON rows. */
 class SqliteQueryAction : AnAction(
     "Query SQLite Database",
     "Run a SQL query against the selected database",
@@ -216,7 +216,7 @@ class SqliteQueryAction : AnAction(
             null,
         )?.trim()
         if (sql.isNullOrEmpty()) return
-        runCli(project, TablebaseCli.queryArgs(path, sql)) { output ->
+        runCli(project, OpenCsvCli.queryArgs(path, sql)) { output ->
             notifyInfo(project, output.trim().take(900))
         }
     }
@@ -239,7 +239,7 @@ class BrowseSqliteTablesAction : AnAction(
     }
 }
 
-/** `tablebase sqlite dbml <db> -o <db>.dbml` on the selected database. */
+/** `open-csv sqlite dbml <db> -o <db>.dbml` on the selected database. */
 class SqliteDbmlAction : AnAction(
     "Generate DBML",
     "Write a DBML (dbdiagram.io) schema file next to the selected database",
@@ -253,13 +253,13 @@ class SqliteDbmlAction : AnAction(
         val project = e.project ?: return
         val path = requireSqlite(e, project) ?: return
         val out = path.substringBeforeLast('.') + ".dbml"
-        runCli(project, TablebaseCli.dbmlArgs(path, out)) { output ->
+        runCli(project, OpenCsvCli.dbmlArgs(path, out)) { output ->
             notifyInfo(project, output.trim().lineSequence().lastOrNull() ?: "wrote $out")
         }
     }
 }
 
-/** `tablebase sqlite export <db> <source> <out>` — table or query → CSV. */
+/** `open-csv sqlite export <db> <source> <out>` — table or query → CSV. */
 class SqliteExportAction : AnAction(
     "Export SQLite to CSV",
     "Export a table or query result from the selected database to CSV",
@@ -282,7 +282,7 @@ class SqliteExportAction : AnAction(
         val descriptor = FileChooserDescriptor(false, true, false, false, false, false)
             .withTitle("Choose CSV output")
         val out = FileChooser.chooseFile(descriptor, project, null) ?: return
-        runCli(project, TablebaseCli.exportArgs(path, source, out.path)) { output ->
+        runCli(project, OpenCsvCli.exportArgs(path, source, out.path)) { output ->
             notifyInfo(project, output.trim().lineSequence().lastOrNull() ?: "export finished")
         }
     }

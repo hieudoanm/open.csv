@@ -1,4 +1,4 @@
-# tablebase — Product Specification
+# OpenCSV — Product Specification
 
 Product strategy · Requirements · Architecture · Data model · API ·
 Delivery roadmap

@@ -3,9 +3,9 @@
 import type { FC } from 'react';
 import { PiMoon, PiSun } from 'react-icons/pi';
 
-export const THEME_STORAGE_KEY = 'tablebase-theme';
-export const LIGHT_THEME = 'tablebase-light';
-export const DARK_THEME = 'tablebase-dark';
+export const THEME_STORAGE_KEY = 'open-csv-theme';
+export const LIGHT_THEME = 'open-csv-light';
+export const DARK_THEME = 'open-csv-dark';
 
 const toggleTheme = () => {
   const root = document.documentElement;

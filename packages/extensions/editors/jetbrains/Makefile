@@ -1,4 +1,4 @@
-# tablebase-jetbrains — IntelliJ Platform plugin
+# open-csv-jetbrains — IntelliJ Platform plugin
 # Common tasks: make help
 
 GRADLEW := ./gradlew

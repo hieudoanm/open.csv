@@ -21,9 +21,9 @@
 
 ## Editor surfaces
 
-- **VS Code** — rainbow column highlights, CSV inspect/stats, `tablebase`
+- **VS Code** — rainbow column highlights, CSV inspect/stats, `open-csv`
   CLI commands.
-- **Zed** — Rust `cdylib` → `wasm32-wasip2`; `/tablebase-*` slash
+- **Zed** — Rust `cdylib` → `wasm32-wasip2`; `/open-csv-*` slash
   commands with in-process CSV parsing.
 - **JetBrains** — Kotlin plugin; Tools-menu actions shell out to the CLI.
 - **Browser** — `/editors/lite` single-grid CSV/TSV editor and

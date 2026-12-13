@@ -1,6 +1,6 @@
 # AGENTS.md — assets/
 
-Canonical branding for tablebase. SVGs under `branding/svg/` are the
+Canonical branding for OpenCSV. SVGs under `branding/svg/` are the
 source of truth; everything in `branding/png/` and
 `packages/landing/public/` is generated — never edit generated files.
 

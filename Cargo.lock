@@ -271,6 +271,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
+name = "open-csv-cli"
+version = "0.0.1"
+dependencies = [
+ "clap",
+ "csv",
+ "open-csv-core",
+ "serde_json",
+]
+
+[[package]]
+name = "open-csv-core"
+version = "0.0.1"
+dependencies = [
+ "csv",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
 name = "pkg-config"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -422,28 +444,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
-]
-
-[[package]]
-name = "tablebase-cli"
-version = "0.0.1"
-dependencies = [
- "clap",
- "csv",
- "serde_json",
- "tablebase-core",
-]
-
-[[package]]
-name = "tablebase-core"
-version = "0.0.1"
-dependencies = [
- "csv",
- "rusqlite",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror",
 ]
 
 [[package]]

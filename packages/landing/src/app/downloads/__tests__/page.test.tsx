@@ -4,7 +4,7 @@ import Downloads, { metadata } from '../page';
 
 const html = renderToStaticMarkup(<Downloads />);
 const RELEASES =
-  'https://github.com/hieudoanm/tablebase/releases/latest/download';
+  'https://github.com/hieudoanm/open.csv/releases/latest/download';
 
 describe('downloads page', () => {
   it('exports downloads metadata', () => {
@@ -14,7 +14,7 @@ describe('downloads page', () => {
 
   it('renders the intro with a link to the latest release', () => {
     expect(html).toContain(
-      'https://github.com/hieudoanm/tablebase/releases/latest'
+      'https://github.com/hieudoanm/open.csv/releases/latest'
     );
     expect(html).toContain('latest release');
   });
@@ -24,13 +24,13 @@ describe('downloads page', () => {
   });
 
   it('links every CLI release asset', () => {
-    expect(html).toContain(`${RELEASES}/cli-tablebase-aarch64-apple-darwin`);
-    expect(html).toContain(`${RELEASES}/cli-tablebase-x86_64-apple-darwin`);
+    expect(html).toContain(`${RELEASES}/cli-open-csv-aarch64-apple-darwin`);
+    expect(html).toContain(`${RELEASES}/cli-open-csv-x86_64-apple-darwin`);
     expect(html).toContain(
-      `${RELEASES}/cli-tablebase-x86_64-pc-windows-msvc.exe`
+      `${RELEASES}/cli-open-csv-x86_64-pc-windows-msvc.exe`
     );
     expect(html).toContain(
-      `${RELEASES}/cli-tablebase-x86_64-unknown-linux-gnu`
+      `${RELEASES}/cli-open-csv-x86_64-unknown-linux-gnu`
     );
   });
 

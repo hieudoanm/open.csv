@@ -1,4 +1,4 @@
-/** Spawn the `tablebase` CLI and collect its output. */
+/** Spawn the `open-csv` CLI and collect its output. */
 
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -6,9 +6,9 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import * as vscode from 'vscode';
 
-const BIN = process.platform === 'win32' ? 'tablebase.exe' : 'tablebase';
+const BIN = process.platform === 'win32' ? 'open-csv.exe' : 'open-csv';
 
-/** Well-known install locations, checked when `tablebase` isn't on the
+/** Well-known install locations, checked when `open-csv` isn't on the
  * extension host's PATH (GUI-launched VS Code gets a minimal PATH on macOS). */
 function fallbackPaths(): string[] {
   const home = homedir();
@@ -18,18 +18,18 @@ function fallbackPaths(): string[] {
   ];
   if (process.platform === 'win32') {
     const local = process.env.LOCALAPPDATA ?? join(home, 'AppData', 'Local');
-    candidates.push(join(local, 'Programs', 'tablebase', BIN));
+    candidates.push(join(local, 'Programs', 'open-csv', BIN));
   } else {
-    candidates.push('/opt/homebrew/bin/tablebase', '/usr/local/bin/tablebase');
+    candidates.push('/opt/homebrew/bin/open-csv', '/usr/local/bin/open-csv');
   }
   return candidates;
 }
 
 export function cliPath(): string {
   const configured = vscode.workspace
-    .getConfiguration('tablebase')
+    .getConfiguration('open-csv')
     .get<string>('cliPath');
-  if (configured && configured !== 'tablebase') {
+  if (configured && configured !== 'open-csv') {
     return configured;
   }
   for (const candidate of fallbackPaths()) {
@@ -37,10 +37,10 @@ export function cliPath(): string {
       return candidate;
     }
   }
-  return 'tablebase';
+  return 'open-csv';
 }
 
-export function runTablebase(
+export function runOpenCsv(
   args: string[],
   output: vscode.OutputChannel
 ): Promise<{ code: number; stdout: string; stderr: string }> {
@@ -52,8 +52,8 @@ export function runTablebase(
       output.append(stderr);
       if (error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
         output.appendLine(
-          'tablebase: CLI not found — install it (scripts/install-local.sh) ' +
-            'or set "tablebase.cliPath" in settings.'
+          'open-csv: CLI not found — install it (scripts/install-local.sh) ' +
+            'or set "opencsv.cliPath" in settings.'
         );
       }
       const code =

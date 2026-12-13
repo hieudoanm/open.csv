@@ -64,29 +64,29 @@ jobs:
       - name: Cache cargo artifacts
         uses: Swatinem/rust-cache@v2.9.3
 
-      - name: Build tablebase binary (release)
-        run: cargo build --release -p tablebase-cli
+      - name: Build open-csv binary (release)
+        run: cargo build --release -p open-csv-cli
 
       - name: Smoke test
-        run: ./target/release/tablebase --help
+        run: ./target/release/open-csv --help
 
       - name: Rename binary for release
         shell: bash
         run: |
           mkdir -p dist
           case "${{ matrix.os }}" in
-            ubuntu-latest) cp target/release/tablebase dist/cli-tablebase-x86_64-unknown-linux-gnu ;;
-            ubuntu-26.04-arm) cp target/release/tablebase dist/cli-tablebase-aarch64-unknown-linux-gnu ;;
-            macos-latest) cp target/release/tablebase dist/cli-tablebase-aarch64-apple-darwin ;;
-            macos-26-intel) cp target/release/tablebase dist/cli-tablebase-x86_64-apple-darwin ;;
-            windows-latest) cp target/release/tablebase.exe dist/cli-tablebase-x86_64-pc-windows-msvc.exe ;;
-            windows-11-arm) cp target/release/tablebase.exe dist/cli-tablebase-aarch64-pc-windows-msvc.exe ;;
+            ubuntu-latest) cp target/release/open-csv dist/cli-open-csv-x86_64-unknown-linux-gnu ;;
+            ubuntu-26.04-arm) cp target/release/open-csv dist/cli-open-csv-aarch64-unknown-linux-gnu ;;
+            macos-latest) cp target/release/open-csv dist/cli-open-csv-aarch64-apple-darwin ;;
+            macos-26-intel) cp target/release/open-csv dist/cli-open-csv-x86_64-apple-darwin ;;
+            windows-latest) cp target/release/open-csv.exe dist/cli-open-csv-x86_64-pc-windows-msvc.exe ;;
+            windows-11-arm) cp target/release/open-csv.exe dist/cli-open-csv-aarch64-pc-windows-msvc.exe ;;
           esac
 
       - name: Upload CLI binary
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: cli-tablebase-${{ matrix.os }}
+          name: cli-open-csv-${{ matrix.os }}
           path: dist/*
 
   extension-vscode:
@@ -110,9 +110,9 @@ jobs:
 
       - name: Typecheck + lint + build
         run: |
-          pnpm --filter tablebase-vscode typecheck
-          pnpm --filter tablebase-vscode lint
-          pnpm --filter tablebase-vscode build
+          pnpm --filter open-csv-vscode typecheck
+          pnpm --filter open-csv-vscode lint
+          pnpm --filter open-csv-vscode build
 
       - name: Package extension
         run: |
@@ -122,7 +122,7 @@ jobs:
       - name: Upload extension artifact
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: extension-vscode-tablebase
+          name: extension-vscode-open-csv
           path: packages/extensions/editors/vscode/build/*.vsix
 
   extension-zed:
@@ -151,7 +151,7 @@ jobs:
       - name: Upload extension artifact
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: extension-zed-tablebase
+          name: extension-zed-open-csv
           path: packages/extensions/editors/zed/download/*.tar.gz
 
   extension-jetbrains:
@@ -187,7 +187,7 @@ jobs:
       - name: Upload plugin artifact
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: extension-jetbrains-tablebase
+          name: extension-jetbrains-open-csv
           path: packages/extensions/editors/jetbrains/build/distributions/*.zip
 
   release:
@@ -233,16 +233,16 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Typecheck
-        run: pnpm --filter @tablebase/landing typecheck
+        run: pnpm --filter @open-csv/landing typecheck
 
       - name: Lint
-        run: pnpm --filter @tablebase/landing lint
+        run: pnpm --filter @open-csv/landing lint
 
       - name: Test
-        run: pnpm --filter @tablebase/landing test
+        run: pnpm --filter @open-csv/landing test
 
       - name: Build
-        run: pnpm --filter @tablebase/landing build
+        run: pnpm --filter @open-csv/landing build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5.0.0

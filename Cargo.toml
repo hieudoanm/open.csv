@@ -7,10 +7,10 @@ resolver = "2"
 version = "0.0.1"
 edition = "2024"
 license = "MIT"
-repository = "https://github.com/hieudoan/tablebase"
+repository = "https://github.com/hieudoanm/open.csv"
 
 [workspace.dependencies]
-tablebase-core = { path = "crates/tablebase-core" }
+open-csv-core = { path = "crates/open-csv-core" }
 
 clap = { version = "=4.6.10", features = ["derive"] }
 csv = "=1.4.0"

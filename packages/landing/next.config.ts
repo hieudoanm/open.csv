@@ -12,9 +12,9 @@ const nextConfig: NextConfig = {
   },
   output: 'export',
   trailingSlash: true,
-  // GitHub Pages project site lives under /tablebase/
-  basePath: NODE_ENV === 'production' ? '/tablebase' : '',
-  assetPrefix: NODE_ENV === 'production' ? '/tablebase' : '',
+  // GitHub Pages project site lives under /open.csv/
+  basePath: NODE_ENV === 'production' ? '/open.csv' : '',
+  assetPrefix: NODE_ENV === 'production' ? '/open.csv' : '',
   images: { unoptimized: true },
 };
 

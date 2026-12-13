@@ -5,7 +5,7 @@
 import * as vscode from 'vscode';
 import { sniffDelimiter } from './csv';
 
-const VIEW_TYPE = 'tablebase.csvEditor';
+const VIEW_TYPE = 'opencsv.csvEditor';
 const SAVE_DEBOUNCE_MS = 800;
 
 interface WebviewMessage {
@@ -140,7 +140,7 @@ class CsvEditorProvider implements vscode.CustomTextEditorProvider {
 </head>
 <body>
 <div id="bar">
-  <strong>tablebase</strong>
+  <strong>open-csv</strong>
   <span id="status"></span>
   <span style="flex:1"></span>
   <button id="addrow">+ Row</button>

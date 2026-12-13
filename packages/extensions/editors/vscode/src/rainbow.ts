@@ -1,5 +1,5 @@
 /** Rainbow-column highlighting for CSV/TSV — the Rainbow CSV replacement.
- * Each field gets a background tint cycling through `tablebase.rainbow.N`
+ * Each field gets a background tint cycling through `opencsv.rainbow.N`
  * theme colors contributed by this extension. */
 
 import * as vscode from 'vscode';
@@ -25,7 +25,7 @@ export class RainbowHighlighter {
     return (
       this.docs.get(key)?.enabled ??
       vscode.workspace
-        .getConfiguration('tablebase')
+        .getConfiguration('open-csv')
         .get<boolean>('rainbow.enabled', true)
     );
   }
@@ -86,7 +86,7 @@ export class RainbowHighlighter {
       const n = Math.min(
         Math.max(
           vscode.workspace
-            .getConfiguration('tablebase')
+            .getConfiguration('open-csv')
             .get<number>('rainbow.colors', COLOR_COUNT),
           2
         ),
@@ -94,7 +94,7 @@ export class RainbowHighlighter {
       );
       this.types = Array.from({ length: n }, (_, i) =>
         vscode.window.createTextEditorDecorationType({
-          backgroundColor: new vscode.ThemeColor(`tablebase.rainbow.${i}`),
+          backgroundColor: new vscode.ThemeColor(`opencsv.rainbow.${i}`),
         })
       );
     }
@@ -114,7 +114,7 @@ export class RainbowHighlighter {
 
     if (doc.lineCount > MAX_DECORATED_LINES) {
       this.output.appendLine(
-        `tablebase: rainbow highlighting skipped — ${doc.lineCount} lines > ${MAX_DECORATED_LINES}`
+        `open-csv: rainbow highlighting skipped — ${doc.lineCount} lines > ${MAX_DECORATED_LINES}`
       );
       this.clear(editor);
       return;

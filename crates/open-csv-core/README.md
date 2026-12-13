@@ -1,6 +1,6 @@
-# tablebase-core
+# open-csv-core
 
-CSV and SQLite primitives shared by the `tablebase` CLI and editor tooling.
+CSV and SQLite primitives shared by the `open-csv` CLI and editor tooling.
 
 - `csv` — delimiter sniffing (`,` `\t` `;` `|`), record reading, header
   heuristic, `CsvInfo`/`ColumnStats` (serde-serializable for `--json`)

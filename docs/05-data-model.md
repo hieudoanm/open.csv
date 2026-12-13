@@ -6,7 +6,7 @@
   automatically; explicit flags are an override, not a requirement.
 - **Shape** — row count, column count, header row and per-column stats
   (fill, numeric ratio, min/max, distinct count) produced by
-  `tablebase-core`.
+  `open-csv-core`.
 - **Query mapping** — `csv query` loads rows into an in-memory SQLite
   table named after the file stem; SQL semantics are SQLite's, not a
   bespoke expression language.

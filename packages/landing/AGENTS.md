@@ -22,9 +22,9 @@ Next.js static-export marketing site + browser editors → GitHub Pages.
 
 ## Conventions
 
-- `output: "export"` stays in `next.config.ts`; `basePath` is `/tablebase`
+- `output: "export"` stays in `next.config.ts`; `basePath` is `/open.csv`
   in production (`NEXT_PUBLIC_BASE_PATH` for local dev override).
-- DaisyUI themes: `tablebase-light` / `tablebase-dark`.
+- DaisyUI themes: `open-csv-light` / `open-csv-dark`.
 - Shared molecules are shared across the user's landing repos — treat as
   read-only unless deliberately updating the set.
 - No server features, API routes, or client data fetching.

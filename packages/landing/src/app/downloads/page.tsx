@@ -18,11 +18,11 @@ import type { DownloadCell } from '@/components/templates/DownloadsTemplate';
 export const metadata: Metadata = {
   title: 'Downloads',
   description:
-    'Download the tablebase CLI for macOS, Windows, and Linux, plus CSV/SQLite editor extensions for VS Code, Zed and JetBrains.',
+    'Download the OpenCSV CLI for macOS, Windows, and Linux, plus CSV/SQLite editor extensions for VS Code, Zed and JetBrains.',
   alternates: { canonical: '/downloads/' },
 };
 
-const GITHUB = 'https://github.com/hieudoanm/tablebase';
+const GITHUB = 'https://github.com/hieudoanm/open.csv';
 const RELEASES = `${GITHUB}/releases/latest/download`;
 const RELEASE_PAGE = `${GITHUB}/releases/latest`;
 const INSTALL_SH = `curl -fsSL ${GITHUB}/raw/master/scripts/install.sh | sh`;
@@ -35,7 +35,7 @@ const CLI: DownloadCell[] = [
     assets: [
       {
         label: 'Apple Silicon',
-        href: `${RELEASES}/cli-tablebase-aarch64-apple-darwin`,
+        href: `${RELEASES}/cli-open-csv-aarch64-apple-darwin`,
       },
     ],
   },
@@ -44,7 +44,7 @@ const CLI: DownloadCell[] = [
     icon: PiAppleLogo,
     desc: 'Intel-based Macs.',
     assets: [
-      { label: 'Intel', href: `${RELEASES}/cli-tablebase-x86_64-apple-darwin` },
+      { label: 'Intel', href: `${RELEASES}/cli-open-csv-x86_64-apple-darwin` },
     ],
   },
   {
@@ -54,11 +54,11 @@ const CLI: DownloadCell[] = [
     assets: [
       {
         label: 'x86_64',
-        href: `${RELEASES}/cli-tablebase-x86_64-unknown-linux-gnu`,
+        href: `${RELEASES}/cli-open-csv-x86_64-unknown-linux-gnu`,
       },
       {
         label: 'ARM64',
-        href: `${RELEASES}/cli-tablebase-aarch64-unknown-linux-gnu`,
+        href: `${RELEASES}/cli-open-csv-aarch64-unknown-linux-gnu`,
       },
     ],
   },
@@ -69,11 +69,11 @@ const CLI: DownloadCell[] = [
     assets: [
       {
         label: '.exe',
-        href: `${RELEASES}/cli-tablebase-x86_64-pc-windows-msvc.exe`,
+        href: `${RELEASES}/cli-open-csv-x86_64-pc-windows-msvc.exe`,
       },
       {
         label: 'ARM64 (.exe)',
-        href: `${RELEASES}/cli-tablebase-aarch64-pc-windows-msvc.exe`,
+        href: `${RELEASES}/cli-open-csv-aarch64-pc-windows-msvc.exe`,
       },
     ],
   },
@@ -87,7 +87,7 @@ const EDITOR_EXT: DownloadCell[] = [
     assets: [
       {
         label: 'VS Code (.vsix)',
-        href: `${RELEASES}/extension-vscode-tablebase.vsix`,
+        href: `${RELEASES}/extension-vscode-open-csv.vsix`,
       },
     ],
   },
@@ -98,20 +98,20 @@ const EDITOR_EXT: DownloadCell[] = [
     assets: [
       {
         label: 'Zed (.tar.gz)',
-        href: `${RELEASES}/extension-zed-tablebase.tar.gz`,
+        href: `${RELEASES}/extension-zed-open-csv.tar.gz`,
       },
     ],
   },
   {
     name: 'JetBrains',
     icon: SiJetbrains,
-    desc: 'IntelliJ Platform plugin for JetBrains IDEs — CSV/SQLite actions via the tablebase CLI.',
+    desc: 'IntelliJ Platform plugin for JetBrains IDEs — CSV/SQLite actions via the OpenCSV CLI.',
     assets: [
       {
         // Versioned asset name — bump together with pluginVersion in
         // packages/extensions/editors/jetbrains/gradle.properties.
         label: 'JetBrains (.zip)',
-        href: `${RELEASES}/extension-jetbrains-tablebase-0.0.1.zip`,
+        href: `${RELEASES}/open-csv-jetbrains-0.0.1.zip`,
       },
     ],
   },
@@ -134,7 +134,7 @@ const WEB_EDITORS: DownloadCell[] = [
 
 const Downloads: FC = () => (
   <DownloadsTemplate
-    title="Download tablebase"
+    title="Download OpenCSV"
     tagline="CSV & SQLite toolkit in one Rust binary — plus editor extensions and browser editors."
     releaseUrl={RELEASE_PAGE}
     sections={[
@@ -148,9 +148,9 @@ const Downloads: FC = () => (
         title: 'Install from source',
         body: (
           <>
-            tablebase builds locally with your Rust toolchain — the script
+            OpenCSV builds locally with your Rust toolchain — the script
             clones the repository and runs{' '}
-            <code>cargo install --path crates/tablebase-cli</code>. Requires{' '}
+            <code>cargo install --path crates/open-csv-cli</code>. Requires{' '}
             <a href="https://rustup.rs" className="text-primary">
               rustup
             </a>

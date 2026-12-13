@@ -1,6 +1,6 @@
 # 06 — API Specification
 
-## `tablebase csv`
+## `open-csv csv`
 
 | Command       | Description                                                        |
 | ------------- | ------------------------------------------------------------------ |
@@ -10,7 +10,7 @@
 | `query`       | Run SQL over the CSV (loaded into an in-memory SQLite table named after the file stem) |
 | `to-sqlite`   | Import a CSV into a SQLite database (creates the table if needed)   |
 
-## `tablebase sqlite`
+## `open-csv sqlite`
 
 | Command   | Description                                             |
 | --------- | ------------------------------------------------------- |
@@ -33,15 +33,15 @@ when possible (`30`, `9.5`, `true`, `null`, `"text"`), else stored as TEXT.
 ## Examples
 
 ```bash
-tablebase csv inspect sales.csv
-tablebase csv stats sales.csv --json | jq '.columns[].numeric_ratio'
-tablebase csv query sales.csv --sql "SELECT region, SUM(units) FROM sales GROUP BY region"
-tablebase csv to-sqlite sales.csv sales.db
-tablebase sqlite tables sales.db
-tablebase sqlite query sales.db "SELECT * FROM sales LIMIT 5"
-tablebase sqlite export sales.db sales out.csv
-tablebase sqlite rows sales.db sales --limit 5
-tablebase sqlite update sales.db sales --rowid 3 --set region=EMEA
-tablebase sqlite insert sales.db sales --set region=APAC --set units=10
-tablebase sqlite dbml sales.db -o sales.dbml
+open-csv csv inspect sales.csv
+open-csv csv stats sales.csv --json | jq '.columns[].numeric_ratio'
+open-csv csv query sales.csv --sql "SELECT region, SUM(units) FROM sales GROUP BY region"
+open-csv csv to-sqlite sales.csv sales.db
+open-csv sqlite tables sales.db
+open-csv sqlite query sales.db "SELECT * FROM sales LIMIT 5"
+open-csv sqlite export sales.db sales out.csv
+open-csv sqlite rows sales.db sales --limit 5
+open-csv sqlite update sales.db sales --rowid 3 --set region=EMEA
+open-csv sqlite insert sales.db sales --set region=APAC --set units=10
+open-csv sqlite dbml sales.db -o sales.dbml
 ```

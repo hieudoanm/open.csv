@@ -1,6 +1,6 @@
 [package]
-name = "tablebase-core"
-description = "CSV and SQLite primitives for the tablebase toolkit"
+name = "open-csv-core"
+description = "CSV and SQLite primitives for the open-csv toolkit"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

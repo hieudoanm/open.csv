@@ -563,7 +563,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "tablebase-zed"
+name = "open-csv-zed"
 version = "0.1.0"
 dependencies = [
  "csv",

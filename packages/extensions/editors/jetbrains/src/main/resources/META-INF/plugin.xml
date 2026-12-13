@@ -1,55 +1,55 @@
 <idea-plugin>
-    <id>io.github.hieudoanm.tablebase.idea</id>
-    <name>tablebase — CSV &amp; SQLite Toolkit</name>
+    <id>io.github.hieudoanm.opencsv.idea</id>
+    <name>OpenCSV — CSV &amp; SQLite Toolkit</name>
     <vendor>hieudoanm</vendor>
     <description><![CDATA[
         Inspect, query and convert CSV/TSV files and SQLite databases with
-        the `tablebase` CLI.
+        the `open-csv` CLI.
 
-        Provides actions to run `tablebase csv inspect|stats|to-sqlite` and
-        `tablebase sqlite tables|schema|query|export` against the selected
-        file — the CLI path is configurable in Settings → Tools → tablebase.
+        Provides actions to run `open-csv csv inspect|stats|to-sqlite` and
+        `open-csv sqlite tables|schema|query|export` against the selected
+        file — the CLI path is configurable in Settings → Tools → OpenCSV.
 
-        Requires the `tablebase` CLI on PATH (configurable in Settings).
+        Requires the `open-csv` CLI on PATH (configurable in Settings).
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <notificationGroup
-            id="tablebase"
+            id="open-csv"
             displayType="BALLOON"/>
         <applicationService
-            serviceImplementation="com.tablebase.idea.TablebaseSettings"/>
+            serviceImplementation="com.opencsv.idea.OpenCsvSettings"/>
         <applicationConfigurable
             parentId="tools"
-            instance="com.tablebase.idea.TablebaseSettingsConfigurable"
-            id="com.tablebase.idea.settings"
-            displayName="tablebase"/>
+            instance="com.opencsv.idea.OpenCsvSettingsConfigurable"
+            id="com.opencsv.idea.settings"
+            displayName="OpenCSV"/>
     </extensions>
 
     <actions>
-        <group id="tablebase" text="tablebase" popup="true">
+        <group id="open-csv" text="OpenCSV" popup="true">
             <add-to-group group-id="ToolsMenu" anchor="last"/>
-            <action id="tablebase.InspectCsv" class="com.tablebase.idea.actions.InspectCsvAction"
+            <action id="opencsv.InspectCsv" class="com.opencsv.idea.actions.InspectCsvAction"
                     text="Inspect CSV" description="Show CSV/TSV shape: delimiter, rows, columns, header"/>
-            <action id="tablebase.CsvStats" class="com.tablebase.idea.actions.CsvStatsAction"
+            <action id="opencsv.CsvStats" class="com.opencsv.idea.actions.CsvStatsAction"
                     text="CSV Column Stats" description="Per-column statistics for the selected CSV/TSV"/>
-            <action id="tablebase.CsvToSqlite" class="com.tablebase.idea.actions.CsvToSqliteAction"
+            <action id="opencsv.CsvToSqlite" class="com.opencsv.idea.actions.CsvToSqliteAction"
                     text="Import CSV into SQLite" description="Import the selected CSV/TSV into a SQLite database"/>
             <separator/>
-            <action id="tablebase.SqliteTables" class="com.tablebase.idea.actions.SqliteTablesAction"
+            <action id="opencsv.SqliteTables" class="com.opencsv.idea.actions.SqliteTablesAction"
                     text="List SQLite Tables" description="List tables and row counts in the selected database"/>
-            <action id="tablebase.SqliteSchema" class="com.tablebase.idea.actions.SqliteSchemaAction"
+            <action id="opencsv.SqliteSchema" class="com.opencsv.idea.actions.SqliteSchemaAction"
                     text="Show SQLite Schema" description="Show CREATE TABLE statements for the selected database"/>
-            <action id="tablebase.SqliteQuery" class="com.tablebase.idea.actions.SqliteQueryAction"
+            <action id="opencsv.SqliteQuery" class="com.opencsv.idea.actions.SqliteQueryAction"
                     text="Query SQLite Database" description="Run a SQL query against the selected database"/>
-            <action id="tablebase.SqliteExport" class="com.tablebase.idea.actions.SqliteExportAction"
+            <action id="opencsv.SqliteExport" class="com.opencsv.idea.actions.SqliteExportAction"
                     text="Export SQLite to CSV" description="Export a table or query result to CSV"/>
             <separator/>
-            <action id="tablebase.BrowseSqliteTables" class="com.tablebase.idea.actions.BrowseSqliteTablesAction"
+            <action id="opencsv.BrowseSqliteTables" class="com.opencsv.idea.actions.BrowseSqliteTablesAction"
                     text="Browse SQLite Tables" description="Open an editable table browser for the selected database"/>
-            <action id="tablebase.SqliteDbml" class="com.tablebase.idea.actions.SqliteDbmlAction"
+            <action id="opencsv.SqliteDbml" class="com.opencsv.idea.actions.SqliteDbmlAction"
                     text="Generate DBML" description="Write a DBML schema file next to the selected database"/>
         </group>
     </actions>

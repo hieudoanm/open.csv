@@ -1,17 +1,17 @@
 [package]
-name = "tablebase-cli"
-description = "tablebase — CSV and SQLite toolkit"
+name = "open-csv-cli"
+description = "open-csv — CSV and SQLite toolkit"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
 [[bin]]
-name = "tablebase"
+name = "open-csv"
 path = "src/main.rs"
 
 [dependencies]
-tablebase-core = { workspace = true }
+open-csv-core = { workspace = true }
 clap = { workspace = true }
 csv = { workspace = true }
 serde_json = { workspace = true }

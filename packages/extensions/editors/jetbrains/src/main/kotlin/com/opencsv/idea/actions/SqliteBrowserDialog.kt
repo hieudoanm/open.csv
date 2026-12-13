@@ -1,11 +1,11 @@
-package com.tablebase.idea.actions
+package com.opencsv.idea.actions
 
 import com.google.gson.JsonParser
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogWrapper
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.ui.components.JBScrollPane
-import com.tablebase.idea.TablebaseCli
+import com.opencsv.idea.OpenCsvCli
 import java.awt.BorderLayout
 import java.awt.FlowLayout
 import javax.swing.JButton
@@ -18,7 +18,7 @@ import javax.swing.table.DefaultTableCellRenderer
 
 private const val ROW_LIMIT = 1000
 
-/** Parsed `tablebase sqlite tables --json` entry. */
+/** Parsed `open-csv sqlite tables --json` entry. */
 private data class TableRef(val name: String, val rows: Long)
 
 /** One grid row: `rowid` is null for WITHOUT ROWID tables (read-only). */
@@ -73,7 +73,7 @@ private class GridModel(
 }
 
 /**
- * Browse and edit the tables of a SQLite database through the `tablebase`
+ * Browse and edit the tables of a SQLite database through the `open-csv`
  * CLI — the IntelliJ counterpart of the VS Code SQLite custom editor.
  */
 class SqliteBrowserDialog(
@@ -91,7 +91,7 @@ class SqliteBrowserDialog(
         val name = currentTable ?: return@GridModel
         runCli(
             project,
-            TablebaseCli.updateArgs(dbPath, name, rowid, col, cliValue),
+            OpenCsvCli.updateArgs(dbPath, name, rowid, col, cliValue),
             onOutput = {},
             onError = { revert() },
         )
@@ -101,7 +101,7 @@ class SqliteBrowserDialog(
     private var currentTable: String? = null
 
     init {
-        title = "tablebase — ${dbPath.substringAfterLast('/').substringAfterLast('\\')}"
+        title = "open-csv — ${dbPath.substringAfterLast('/').substringAfterLast('\\')}"
         setOKButtonText("Close")
         init()
         table.autoResizeMode = JTable.AUTO_RESIZE_OFF
@@ -138,7 +138,7 @@ class SqliteBrowserDialog(
     }
 
     private fun loadTables() {
-        runCli(project, TablebaseCli.tablesJsonArgs(dbPath)) { output ->
+        runCli(project, OpenCsvCli.tablesJsonArgs(dbPath)) { output ->
             try {
                 val arr = JsonParser.parseString(output).asJsonArray
                 val refs = arr.map {
@@ -153,13 +153,13 @@ class SqliteBrowserDialog(
                 }
                 currentTable?.let(::loadRows)
             } catch (_: Exception) {
-                notifyError(project, "tablebase: could not parse table list")
+                notifyError(project, "open-csv: could not parse table list")
             }
         }
     }
 
     private fun loadRows(name: String) {
-        runCli(project, TablebaseCli.rowsArgs(dbPath, name, ROW_LIMIT + 1)) { output ->
+        runCli(project, OpenCsvCli.rowsArgs(dbPath, name, ROW_LIMIT + 1)) { output ->
             try {
                 val arr = JsonParser.parseString(output).asJsonArray
                 val first = arr.firstOrNull()?.asJsonObject
@@ -181,19 +181,19 @@ class SqliteBrowserDialog(
                 }
                 model.setData(cols, data, data.firstOrNull()?.rowid != null)
                 if (arr.size() > ROW_LIMIT) {
-                    notifyInfo(project, "tablebase: showing first $ROW_LIMIT rows")
+                    notifyInfo(project, "open-csv: showing first $ROW_LIMIT rows")
                 }
             } catch (_: Exception) {
-                notifyError(project, "tablebase: could not parse rows for $name")
+                notifyError(project, "open-csv: could not parse rows for $name")
             }
         }
     }
 
     private fun addRow() {
         val name = currentTable ?: return
-        runCli(project, TablebaseCli.insertArgs(dbPath, name)) { output ->
+        runCli(project, OpenCsvCli.insertArgs(dbPath, name)) { output ->
             val m = Regex("""rowid (\d+)""").find(output)
-            notifyInfo(project, "tablebase: row inserted${m?.let { " (rowid ${it.groupValues[1]})" } ?: ""}")
+            notifyInfo(project, "open-csv: row inserted${m?.let { " (rowid ${it.groupValues[1]})" } ?: ""}")
             loadTables()
             loadRows(name)
         }
@@ -202,10 +202,10 @@ class SqliteBrowserDialog(
     private fun deleteRow() {
         val name = currentTable ?: return
         val rowid = model.rowidAt(table.selectedRow) ?: run {
-            notifyInfo(project, "tablebase: select a row first")
+            notifyInfo(project, "open-csv: select a row first")
             return
         }
-        runCli(project, TablebaseCli.deleteArgs(dbPath, name, rowid)) {
+        runCli(project, OpenCsvCli.deleteArgs(dbPath, name, rowid)) {
             loadTables()
             loadRows(name)
         }
@@ -213,8 +213,8 @@ class SqliteBrowserDialog(
 
     private fun generateDbml() {
         val out = dbPath.substringBeforeLast('.') + ".dbml"
-        runCli(project, TablebaseCli.dbmlArgs(dbPath, out)) {
-            notifyInfo(project, "tablebase: wrote $out")
+        runCli(project, OpenCsvCli.dbmlArgs(dbPath, out)) {
+            notifyInfo(project, "open-csv: wrote $out")
         }
     }
 }

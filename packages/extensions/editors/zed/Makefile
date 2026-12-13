@@ -8,7 +8,7 @@ build:
 
 package: build
 	mkdir -p $(OUT)
-	tar -czf $(OUT)/extension-zed-tablebase.tar.gz \
+	tar -czf $(OUT)/extension-zed-open-csv.tar.gz \
 		extension.toml Cargo.toml Cargo.lock src
 
 clean:

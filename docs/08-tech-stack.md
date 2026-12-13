@@ -2,8 +2,8 @@
 
 ## Allowed
 
-- **Rust** (workspace, `crates/*`) — `tablebase-core` library,
-  `tablebase-cli` binary; `rusqlite` (bundled SQLite), `clap`, `serde`.
+- **Rust** (workspace, `crates/*`) — `open-csv-core` library,
+  `open-csv-cli` binary; `rusqlite` (bundled SQLite), `clap`, `serde`.
 - **Node 26 + pnpm 12 + Turborepo** — `packages/*`.
 - **Next.js 16 static export** (`output: "export"`) for the landing site.
 - **Tailwind CSS + DaisyUI**; spreadsheet editor deps live only in

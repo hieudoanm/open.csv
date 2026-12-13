@@ -1,6 +1,6 @@
 # assets/
 
-Canonical branding sources for tablebase.
+Canonical branding sources for OpenCSV.
 
 ## Layout
 

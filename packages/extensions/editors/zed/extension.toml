@@ -1,44 +1,44 @@
-id = "tablebase"
-name = "tablebase"
-description = "CSV/TSV tools for the tablebase toolkit: inspect, stats and head"
+id = "open-csv"
+name = "OpenCSV"
+description = "CSV/TSV tools for the open-csv toolkit: inspect, stats and head"
 version = "0.0.1"
 schema_version = 1
 authors = ["Hieu Doan <hieu.doan.professional@gmail.com>"]
-repository = "https://github.com/hieudoanm/tablebase"
+repository = "https://github.com/hieudoanm/open.csv"
 license = "MIT"
 
-[slash_commands.tablebase-inspect]
-description = "Inspect a CSV/TSV file: /tablebase-inspect <file.csv>"
+[slash_commands.open-csv-inspect]
+description = "Inspect a CSV/TSV file: /open-csv-inspect <file.csv>"
 requires_argument = true
 
-[slash_commands.tablebase-head]
-description = "Print the first rows of a CSV/TSV file: /tablebase-head <file.csv> [n]"
+[slash_commands.open-csv-head]
+description = "Print the first rows of a CSV/TSV file: /open-csv-head <file.csv> [n]"
 requires_argument = true
 
-[slash_commands.tablebase-stats]
-description = "Per-column stats for a CSV/TSV file: /tablebase-stats <file.csv>"
+[slash_commands.open-csv-stats]
+description = "Per-column stats for a CSV/TSV file: /open-csv-stats <file.csv>"
 requires_argument = true
 
-[slash_commands.tablebase-sqlite-tables]
-description = "List tables in a SQLite database: /tablebase-sqlite-tables <file.db>"
+[slash_commands.open-csv-sqlite-tables]
+description = "List tables in a SQLite database: /open-csv-sqlite-tables <file.db>"
 requires_argument = true
 
-[slash_commands.tablebase-sqlite-rows]
-description = "Show rows of a SQLite table as JSON: /tablebase-sqlite-rows <file.db> <table> [limit]"
+[slash_commands.open-csv-sqlite-rows]
+description = "Show rows of a SQLite table as JSON: /open-csv-sqlite-rows <file.db> <table> [limit]"
 requires_argument = true
 
-[slash_commands.tablebase-sqlite-dbml]
-description = "Generate DBML schema for a SQLite database: /tablebase-sqlite-dbml <file.db>"
+[slash_commands.open-csv-sqlite-dbml]
+description = "Generate DBML schema for a SQLite database: /open-csv-sqlite-dbml <file.db>"
 requires_argument = true
 
-[slash_commands.tablebase-sqlite-update]
-description = "Update a SQLite cell: /tablebase-sqlite-update <file.db> <table> <rowid> <col> <value>"
+[slash_commands.open-csv-sqlite-update]
+description = "Update a SQLite cell: /open-csv-sqlite-update <file.db> <table> <rowid> <col> <value>"
 requires_argument = true
 
-[slash_commands.tablebase-sqlite-insert]
-description = "Insert a SQLite row: /tablebase-sqlite-insert <file.db> <table> [col=value ...]"
+[slash_commands.open-csv-sqlite-insert]
+description = "Insert a SQLite row: /open-csv-sqlite-insert <file.db> <table> [col=value ...]"
 requires_argument = true
 
-[slash_commands.tablebase-sqlite-delete]
-description = "Delete a SQLite row: /tablebase-sqlite-delete <file.db> <table> <rowid>"
+[slash_commands.open-csv-sqlite-delete]
+description = "Delete a SQLite row: /open-csv-sqlite-delete <file.db> <table> <rowid>"
 requires_argument = true

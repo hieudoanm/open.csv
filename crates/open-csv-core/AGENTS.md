@@ -1,4 +1,4 @@
-# tablebase-core — Agent Guide
+# open-csv-core — Agent Guide
 
 Library crate: CSV sniffing/stats + SQLite helpers + DBML generation. No
 I/O beyond file reads/writes it is asked to do; no CLI formatting.
@@ -17,6 +17,6 @@ introspection, rowid-addressed row ops), `dbml` (DBML schema output).
 ## Validation
 
 ```bash
-cargo test -p tablebase-core
-cargo clippy -p tablebase-core --all-targets -- -D warnings
+cargo test -p open-csv-core
+cargo clippy -p open-csv-core --all-targets -- -D warnings
 ```

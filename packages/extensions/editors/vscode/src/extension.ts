@@ -1,10 +1,10 @@
-/** tablebase — CSV/TSV + SQLite extension.
+/** open-csv — CSV/TSV + SQLite extension.
  * Activation wiring only; logic lives in csv/rainbow/inspect/cli modules. */
 
 import * as vscode from 'vscode';
 import { RainbowHighlighter } from './rainbow';
 import { formatShape, inspectDocument } from './inspect';
-import { pickDatabase, runTablebase } from './cli';
+import { pickDatabase, runOpenCsv } from './cli';
 import { registerSqliteEditor } from './sqliteEditor';
 import { registerCsvEditor } from './csvEditor';
 import { activeTableDocument, activeTableUri } from './activeDocument';
@@ -14,7 +14,7 @@ let output: vscode.OutputChannel;
 let statusItem: vscode.StatusBarItem;
 
 export function activate(context: vscode.ExtensionContext): void {
-  output = vscode.window.createOutputChannel('tablebase');
+  output = vscode.window.createOutputChannel('open-csv');
   rainbow = new RainbowHighlighter(output);
   context.subscriptions.push(rainbow, output);
 
@@ -22,7 +22,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.StatusBarAlignment.Right,
     100
   );
-  statusItem.command = 'tablebase.inspectCsv';
+  statusItem.command = 'opencsv.inspectCsv';
   context.subscriptions.push(statusItem);
 
   registerSqliteEditor(context, output);
@@ -70,10 +70,10 @@ export function activate(context: vscode.ExtensionContext): void {
   refreshStatus();
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('tablebase.inspectCsv', async () => {
+    vscode.commands.registerCommand('opencsv.inspectCsv', async () => {
       const doc = activeTableDocument('csv');
       if (!doc) {
-        vscode.window.showWarningMessage('tablebase: no active CSV/TSV file');
+        vscode.window.showWarningMessage('open-csv: no active CSV/TSV file');
         return;
       }
       const shape = inspectDocument(doc);
@@ -82,41 +82,41 @@ export function activate(context: vscode.ExtensionContext): void {
       output.appendLine(text);
       output.show(true);
       vscode.window.showInformationMessage(
-        `tablebase: ${shape.rows} rows × ${shape.columns} cols (${shape.delimiter})`
+        `open-csv: ${shape.rows} rows × ${shape.columns} cols (${shape.delimiter})`
       );
     }),
 
-    vscode.commands.registerCommand('tablebase.statsCsv', async () => {
+    vscode.commands.registerCommand('opencsv.statsCsv', async () => {
       const doc = activeTableDocument('csv');
       if (!doc) {
-        vscode.window.showWarningMessage('tablebase: no active CSV/TSV file');
+        vscode.window.showWarningMessage('open-csv: no active CSV/TSV file');
         return;
       }
       const file = doc.fileName;
       await doc.save();
-      const { code } = await runTablebase(['csv', 'stats', file], output);
+      const { code } = await runOpenCsv(['csv', 'stats', file], output);
       if (code === 0) {
         output.show(true);
       } else {
-        vscode.window.showErrorMessage('tablebase: stats failed — see output');
+        vscode.window.showErrorMessage('open-csv: stats failed — see output');
       }
     }),
 
-    vscode.commands.registerCommand('tablebase.toggleRainbow', () => {
+    vscode.commands.registerCommand('opencsv.toggleRainbow', () => {
       const editor = vscode.window.activeTextEditor;
       if (!editor) {
         return;
       }
       const on = rainbow.toggle(editor.document);
       vscode.window.showInformationMessage(
-        `tablebase: rainbow columns ${on ? 'on' : 'off'}`
+        `open-csv: rainbow columns ${on ? 'on' : 'off'}`
       );
     }),
 
-    vscode.commands.registerCommand('tablebase.csvToSqlite', async () => {
+    vscode.commands.registerCommand('opencsv.csvToSqlite', async () => {
       const doc = activeTableDocument('csv');
       if (!doc) {
-        vscode.window.showWarningMessage('tablebase: no active CSV/TSV file');
+        vscode.window.showWarningMessage('open-csv: no active CSV/TSV file');
         return;
       }
       await doc.save();
@@ -127,27 +127,27 @@ export function activate(context: vscode.ExtensionContext): void {
       if (!db) {
         return;
       }
-      const { code } = await runTablebase(
+      const { code } = await runOpenCsv(
         ['csv', 'to-sqlite', doc.fileName, db.fsPath],
         output
       );
       if (code === 0) {
         vscode.window.showInformationMessage(
-          `tablebase: imported ${doc.fileName} → ${db.fsPath}`
+          `open-csv: imported ${doc.fileName} → ${db.fsPath}`
         );
       } else {
-        vscode.window.showErrorMessage('tablebase: import failed — see output');
+        vscode.window.showErrorMessage('open-csv: import failed — see output');
       }
     }),
 
-    vscode.commands.registerCommand('tablebase.sqliteTables', async () => {
+    vscode.commands.registerCommand('opencsv.sqliteTables', async () => {
       const db =
         activeTableUri('sqlite') ??
         (await pickDatabase('List SQLite tables'));
       if (!db) {
         return;
       }
-      const { code } = await runTablebase(
+      const { code } = await runOpenCsv(
         ['sqlite', 'tables', db.fsPath],
         output
       );
@@ -156,7 +156,7 @@ export function activate(context: vscode.ExtensionContext): void {
       }
     }),
 
-    vscode.commands.registerCommand('tablebase.sqliteQuery', async () => {
+    vscode.commands.registerCommand('opencsv.sqliteQuery', async () => {
       const db =
         activeTableUri('sqlite') ??
         (await pickDatabase('Query SQLite database'));
@@ -171,18 +171,18 @@ export function activate(context: vscode.ExtensionContext): void {
       if (!sql) {
         return;
       }
-      const { code } = await runTablebase(
+      const { code } = await runOpenCsv(
         ['sqlite', 'query', db.fsPath, sql],
         output
       );
       if (code === 0) {
         output.show(true);
       } else {
-        vscode.window.showErrorMessage('tablebase: query failed — see output');
+        vscode.window.showErrorMessage('open-csv: query failed — see output');
       }
     }),
 
-    vscode.commands.registerCommand('tablebase.sqliteExportCsv', async () => {
+    vscode.commands.registerCommand('opencsv.sqliteExportCsv', async () => {
       const db =
         activeTableUri('sqlite') ??
         (await pickDatabase('Export SQLite table'));
@@ -205,18 +205,18 @@ export function activate(context: vscode.ExtensionContext): void {
       if (!out) {
         return;
       }
-      const { code } = await runTablebase(
+      const { code } = await runOpenCsv(
         ['sqlite', 'export', db.fsPath, source, out.fsPath],
         output
       );
       if (code === 0) {
         vscode.window.showInformationMessage(
-          `tablebase: exported to ${out.fsPath}`
+          `open-csv: exported to ${out.fsPath}`
         );
       }
     }),
 
-    vscode.commands.registerCommand('tablebase.sqliteDbml', async () => {
+    vscode.commands.registerCommand('opencsv.sqliteDbml', async () => {
       const db =
         activeTableUri('sqlite') ??
         (await pickDatabase('Generate DBML from SQLite'));
@@ -224,7 +224,7 @@ export function activate(context: vscode.ExtensionContext): void {
         return;
       }
       const out = db.fsPath.replace(/\.[^.]+$/, '') + '.dbml';
-      const { code, stderr } = await runTablebase(
+      const { code, stderr } = await runOpenCsv(
         ['sqlite', 'dbml', db.fsPath, '-o', out],
         output
       );
@@ -233,7 +233,7 @@ export function activate(context: vscode.ExtensionContext): void {
         await vscode.window.showTextDocument(doc);
       } else {
         vscode.window.showErrorMessage(
-          `tablebase: dbml failed — ${stderr.trim()}`
+          `open-csv: dbml failed — ${stderr.trim()}`
         );
       }
     })

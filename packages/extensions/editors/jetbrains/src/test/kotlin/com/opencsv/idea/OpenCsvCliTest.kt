@@ -1,16 +1,16 @@
-package com.tablebase.idea
+package com.opencsv.idea
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class TablebaseCliTest {
+class OpenCsvCliTest {
     @Test
     fun `inspectArgs builds the csv inspect command line`() {
         assertEquals(
             listOf("csv", "inspect", "data.csv"),
-            TablebaseCli.inspectArgs("data.csv"),
+            OpenCsvCli.inspectArgs("data.csv"),
         )
     }
 
@@ -18,7 +18,7 @@ class TablebaseCliTest {
     fun `statsArgs builds the csv stats command line`() {
         assertEquals(
             listOf("csv", "stats", "data.tsv"),
-            TablebaseCli.statsArgs("data.tsv"),
+            OpenCsvCli.statsArgs("data.tsv"),
         )
     }
 
@@ -26,7 +26,7 @@ class TablebaseCliTest {
     fun `toSqliteArgs builds the csv to-sqlite command line`() {
         assertEquals(
             listOf("csv", "to-sqlite", "data.csv", "out.db"),
-            TablebaseCli.toSqliteArgs("data.csv", "out.db"),
+            OpenCsvCli.toSqliteArgs("data.csv", "out.db"),
         )
     }
 
@@ -34,7 +34,7 @@ class TablebaseCliTest {
     fun `tablesArgs builds the sqlite tables command line`() {
         assertEquals(
             listOf("sqlite", "tables", "app.db"),
-            TablebaseCli.tablesArgs("app.db"),
+            OpenCsvCli.tablesArgs("app.db"),
         )
     }
 
@@ -42,7 +42,7 @@ class TablebaseCliTest {
     fun `schemaArgs lists all tables without a name`() {
         assertEquals(
             listOf("sqlite", "schema", "app.db"),
-            TablebaseCli.schemaArgs("app.db"),
+            OpenCsvCli.schemaArgs("app.db"),
         )
     }
 
@@ -50,7 +50,7 @@ class TablebaseCliTest {
     fun `schemaArgs passes a table name`() {
         assertEquals(
             listOf("sqlite", "schema", "app.db", "users"),
-            TablebaseCli.schemaArgs("app.db", "users"),
+            OpenCsvCli.schemaArgs("app.db", "users"),
         )
     }
 
@@ -58,7 +58,7 @@ class TablebaseCliTest {
     fun `queryArgs builds the sqlite query command line`() {
         assertEquals(
             listOf("sqlite", "query", "app.db", "SELECT 1"),
-            TablebaseCli.queryArgs("app.db", "SELECT 1"),
+            OpenCsvCli.queryArgs("app.db", "SELECT 1"),
         )
     }
 
@@ -66,7 +66,7 @@ class TablebaseCliTest {
     fun `exportArgs builds the sqlite export command line`() {
         assertEquals(
             listOf("sqlite", "export", "app.db", "users", "users.csv"),
-            TablebaseCli.exportArgs("app.db", "users", "users.csv"),
+            OpenCsvCli.exportArgs("app.db", "users", "users.csv"),
         )
     }
 
@@ -74,7 +74,7 @@ class TablebaseCliTest {
     fun `rowsArgs builds the sqlite rows command line`() {
         assertEquals(
             listOf("sqlite", "rows", "app.db", "users", "--limit", "500"),
-            TablebaseCli.rowsArgs("app.db", "users", 500),
+            OpenCsvCli.rowsArgs("app.db", "users", 500),
         )
     }
 
@@ -82,7 +82,7 @@ class TablebaseCliTest {
     fun `updateArgs builds the sqlite update command line`() {
         assertEquals(
             listOf("sqlite", "update", "app.db", "users", "--rowid", "7", "--set", "name=alice"),
-            TablebaseCli.updateArgs("app.db", "users", 7, "name", "alice"),
+            OpenCsvCli.updateArgs("app.db", "users", 7, "name", "alice"),
         )
     }
 
@@ -90,7 +90,7 @@ class TablebaseCliTest {
     fun `insertArgs builds the sqlite insert command line`() {
         assertEquals(
             listOf("sqlite", "insert", "app.db", "users"),
-            TablebaseCli.insertArgs("app.db", "users"),
+            OpenCsvCli.insertArgs("app.db", "users"),
         )
     }
 
@@ -98,7 +98,7 @@ class TablebaseCliTest {
     fun `deleteArgs builds the sqlite delete command line`() {
         assertEquals(
             listOf("sqlite", "delete", "app.db", "users", "--rowid", "7"),
-            TablebaseCli.deleteArgs("app.db", "users", 7),
+            OpenCsvCli.deleteArgs("app.db", "users", 7),
         )
     }
 
@@ -106,7 +106,7 @@ class TablebaseCliTest {
     fun `dbmlArgs builds the sqlite dbml command line`() {
         assertEquals(
             listOf("sqlite", "dbml", "app.db", "-o", "app.dbml"),
-            TablebaseCli.dbmlArgs("app.db", "app.dbml"),
+            OpenCsvCli.dbmlArgs("app.db", "app.dbml"),
         )
     }
 
@@ -114,24 +114,24 @@ class TablebaseCliTest {
     fun `tablesJsonArgs adds the json flag`() {
         assertEquals(
             listOf("sqlite", "tables", "app.db", "--json"),
-            TablebaseCli.tablesJsonArgs("app.db"),
+            OpenCsvCli.tablesJsonArgs("app.db"),
         )
     }
 
     @Test
     fun `isCsvFile accepts csv and tsv only`() {
-        assertTrue(TablebaseCli.isCsvFile("/data/users.csv"))
-        assertTrue(TablebaseCli.isCsvFile("/data/users.TSV"))
-        assertFalse(TablebaseCli.isCsvFile("/data/app.db"))
-        assertFalse(TablebaseCli.isCsvFile("/data/notes.txt"))
+        assertTrue(OpenCsvCli.isCsvFile("/data/users.csv"))
+        assertTrue(OpenCsvCli.isCsvFile("/data/users.TSV"))
+        assertFalse(OpenCsvCli.isCsvFile("/data/app.db"))
+        assertFalse(OpenCsvCli.isCsvFile("/data/notes.txt"))
     }
 
     @Test
     fun `isSqliteFile accepts common database extensions`() {
-        assertTrue(TablebaseCli.isSqliteFile("/data/app.db"))
-        assertTrue(TablebaseCli.isSqliteFile("/data/app.sqlite"))
-        assertTrue(TablebaseCli.isSqliteFile("/data/app.sqlite3"))
-        assertTrue(TablebaseCli.isSqliteFile("/data/app.DB3"))
-        assertFalse(TablebaseCli.isSqliteFile("/data/users.csv"))
+        assertTrue(OpenCsvCli.isSqliteFile("/data/app.db"))
+        assertTrue(OpenCsvCli.isSqliteFile("/data/app.sqlite"))
+        assertTrue(OpenCsvCli.isSqliteFile("/data/app.sqlite3"))
+        assertTrue(OpenCsvCli.isSqliteFile("/data/app.DB3"))
+        assertFalse(OpenCsvCli.isSqliteFile("/data/users.csv"))
     }
 }

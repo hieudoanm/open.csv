@@ -2,8 +2,8 @@
 
 - **CI** (`.github/workflows/ci.yaml`) — `CLI - Quality` (fmt, clippy
   `-D warnings`, tests) and `CLI - Build` matrix producing
-  `cli-tablebase-<triple>` release artifacts; landing build + GitHub
-  Pages deploy under `basePath: /tablebase`.
+  `cli-open-csv-<triple>` release artifacts; landing build + GitHub
+  Pages deploy under `basePath: /open.csv`.
 - **Releases** — binaries attached to GitHub Releases; naming shared by
   CI, `RELEASE.md`, `scripts/install.sh` and `scripts/install-local.sh`.
 - **Installers** — `scripts/install.sh` downloads a release artifact;

@@ -1,6 +1,6 @@
-//! `tablebase` — CSV and SQLite toolkit.
+//! `open-csv` — CSV and SQLite toolkit.
 //!
-//! Thin clap layer; all logic lives in `tablebase-core`.
+//! Thin clap layer; all logic lives in `open-csv-core`.
 
 mod csv_cmd;
 mod sqlite_cmd;
@@ -12,7 +12,7 @@ use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
 #[command(
-    name = "tablebase",
+    name = "open-csv",
     version,
     about = "CSV and SQLite toolkit",
     long_about = "Inspect, query and convert CSV files and SQLite databases."
@@ -45,7 +45,7 @@ fn main() -> ExitCode {
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("tablebase: {e}");
+            eprintln!("open-csv: {e}");
             ExitCode::FAILURE
         }
     }

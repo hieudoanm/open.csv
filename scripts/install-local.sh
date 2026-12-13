@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build tablebase from source and install to ~/.local/bin,
+# Build open-csv from source and install to ~/.local/bin,
 # then install the VS Code extension if `code` is available.
 #
 # Usage:
@@ -36,10 +36,10 @@ for arg in "$@"; do
 done
 
 install_cli() {
-  cargo build --release -p tablebase-cli
+  cargo build --release -p open-csv-cli
   mkdir -p "$HOME/.local/bin"
-  cp target/release/tablebase "$HOME/.local/bin/tablebase"
-  echo "installed tablebase → $HOME/.local/bin/tablebase"
+  cp target/release/open-csv "$HOME/.local/bin/open-csv"
+  echo "installed open-csv → $HOME/.local/bin/open-csv"
   echo "ensure $HOME/.local/bin is on your PATH"
 }
 
@@ -52,9 +52,9 @@ install_vscode() {
   rm -rf "$VSCODE_DIR/dist" "$VSCODE_DIR/build"
   (cd "$VSCODE_DIR" && pnpm install --frozen-lockfile && pnpm package)
   # Remove any previously installed copy, then install the fresh vsix.
-  code --uninstall-extension hieudoanm.tablebase-vscode >/dev/null 2>&1 || true
-  code --install-extension "$VSCODE_DIR/build/extension-vscode-tablebase.vsix"
-  echo "installed tablebase-vscode extension"
+  code --uninstall-extension hieudoanm.open-csv-vscode >/dev/null 2>&1 || true
+  code --install-extension "$VSCODE_DIR/build/extension-vscode-open-csv.vsix"
+  echo "installed open-csv-vscode extension"
 }
 
 install_zed() {
@@ -65,20 +65,20 @@ install_zed() {
   echo "building Zed extension (wasm32-wasip2 + tarball)"
   rm -rf "$ZED_DIR/target"
   (cd "$ZED_DIR" && make package)
-  tarball="$ZED_DIR/download/extension-zed-tablebase.tar.gz"
+  tarball="$ZED_DIR/download/extension-zed-open-csv.tar.gz"
   [ -f "$tarball" ] || { echo "error: expected $tarball after make package" >&2; exit 1; }
 
   dir="${DEST:-$HOME/Downloads}"
-  mkdir -p "$dir/tablebase-zed"
-  tar -xzf "$tarball" -C "$dir/tablebase-zed"
-  echo "unpacked Zed extension to $dir/tablebase-zed"
+  mkdir -p "$dir/open-csv-zed"
+  tar -xzf "$tarball" -C "$dir/open-csv-zed"
+  echo "unpacked Zed extension to $dir/open-csv-zed"
   cat <<EOF
 
 Next steps (Zed):
   1. Open the command palette → "zed: install extension"
   2. Choose "Install Dev Extension"
-  3. Select: $dir/tablebase-zed
-  The extension shells out to the 'tablebase' CLI for SQLite commands —
+  3. Select: $dir/open-csv-zed
+  The extension shells out to the 'open-csv' CLI for SQLite commands —
   install it too (./scripts/install-local.sh --cli) or keep it on PATH.
 EOF
 }
@@ -93,16 +93,16 @@ install_jetbrains() {
 
   dir="${DEST:-$HOME/Downloads}"
   mkdir -p "$dir"
-  cp "$zip" "$dir/extension-jetbrains-tablebase.zip"
-  echo "copied $dir/extension-jetbrains-tablebase.zip"
+  cp "$zip" "$dir/open-csv-jetbrains.zip"
+  echo "copied $dir/open-csv-jetbrains.zip"
   cat <<EOF
 
 Next steps (JetBrains):
   1. Open Settings → Plugins → ⚙ → "Install Plugin from Disk…"
-  2. Pick: $dir/extension-jetbrains-tablebase.zip
-  The plugin shells out to the 'tablebase' CLI — install it too
+  2. Pick: $dir/open-csv-jetbrains.zip
+  The plugin shells out to the 'open-csv' CLI — install it too
   (./scripts/install-local.sh --cli) or set the path in
-  Settings → Tools → tablebase.
+  Settings → Tools → OpenCSV.
 EOF
 }
 

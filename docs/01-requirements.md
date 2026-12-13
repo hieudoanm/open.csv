@@ -27,4 +27,4 @@
 - **NFR-2** Fully local — no network calls, nothing uploaded.
 - **NFR-3** Deterministic output: same input → same bytes; non-zero exit
   codes on failure so the tool is safe in Makefiles and CI.
-- **NFR-4** `tablebase-cli` stays thin — all logic in `tablebase-core`.
+- **NFR-4** `open-csv-cli` stays thin — all logic in `open-csv-core`.

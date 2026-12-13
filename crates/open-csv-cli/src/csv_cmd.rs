@@ -1,10 +1,10 @@
-//! `tablebase csv` subcommands.
+//! `open-csv csv` subcommands.
 
 use std::path::PathBuf;
 
 use clap::Subcommand;
-use tablebase_core::csv as core_csv;
-use tablebase_core::sqlite::SqliteDb;
+use open_csv_core::csv as core_csv;
+use open_csv_core::sqlite::SqliteDb;
 
 use crate::{DelimiterArg, must_exist};
 
@@ -194,7 +194,7 @@ fn load_csv_into(
     if !append {
         db.execute(&format!(
             "DROP TABLE IF EXISTS {}",
-            tablebase_core::sqlite::quote_ident(table)?
+            open_csv_core::sqlite::quote_ident(table)?
         ))?;
     }
     db.create_table_from_headers(table, &info.headers)?;

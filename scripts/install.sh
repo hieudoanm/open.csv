@@ -1,10 +1,10 @@
 #!/bin/sh
-# Install the tablebase CLI from the latest GitHub release.
-# Usage: curl -fsSL https://raw.githubusercontent.com/hieudoanm/tablebase/master/scripts/install.sh | sh
+# Install the open-csv CLI from the latest GitHub release.
+# Usage: curl -fsSL https://raw.githubusercontent.com/hieudoanm/open.csv/master/scripts/install.sh | sh
 set -eu
 
-REPO="hieudoanm/tablebase"
-BIN="tablebase"
+REPO="hieudoanm/open.csv"
+BIN="open-csv"
 DEST="${HOME}/.local/bin"
 
 os="$(uname -s | tr '[:upper:]' '[:lower:]')"
@@ -22,8 +22,8 @@ case "$arch" in
   *) echo "unsupported arch: $arch" >&2; exit 1 ;;
 esac
 
-asset="cli-tablebase-${arch}-${os}"
-[ "$os" = "apple-darwin" ] && asset="cli-tablebase-${arch}-apple-darwin"
+asset="cli-open-csv-${arch}-${os}"
+[ "$os" = "apple-darwin" ] && asset="cli-open-csv-${arch}-apple-darwin"
 
 url="https://github.com/${REPO}/releases/latest/download/${asset}"
 echo "downloading ${url}"

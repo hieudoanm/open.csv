@@ -1,5 +1,5 @@
 {
-  "name": "@tablebase/landing",
+  "name": "@open-csv/landing",
   "version": "0.0.1",
   "private": true,
   "packageManager": "pnpm@12.29.0",
@@ -49,5 +49,5 @@
     "url": "https://hieudoanm.github.io"
   },
   "license": "MIT",
-  "description": "tablebase \u2014 CSV & SQLite toolkit landing page"
+  "description": "open-csv \u2014 CSV & SQLite toolkit landing page"
 }

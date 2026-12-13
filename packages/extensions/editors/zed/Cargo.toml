@@ -1,10 +1,10 @@
 [package]
-name = "tablebase-zed"
+name = "open-csv-zed"
 version = "0.1.0"
 edition = "2021"
 description = "Zed extension: CSV/TSV inspect, head and stats"
 license = "MIT"
-repository = "https://github.com/hieudoanm/tablebase"
+repository = "https://github.com/hieudoanm/open.csv"
 
 [lib]
 crate-type = ["cdylib"]
