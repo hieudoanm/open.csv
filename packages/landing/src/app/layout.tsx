@@ -6,7 +6,7 @@ import Navbar from '@/components/molecules/Navbar';
 import { BASE } from '@/lib/paths';
 import './globals.css';
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('open-csv-theme');if(!t){t='open-csv-dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('open-csv-theme');if(!t){t='open-csv-light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -87,7 +87,7 @@ interface RootLayoutProps {
 const RootLayout: FC<RootLayoutProps> = ({ children }) => (
   <html
     lang="en"
-    data-theme="open-csv-dark"
+    data-theme="open-csv-light"
     className={inter.className}
     suppressHydrationWarning>
     <body
