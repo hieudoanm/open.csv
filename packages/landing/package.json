@@ -11,7 +11,8 @@
     "dev": "next dev",
     "prebuild": "rimraf .next out",
     "build": "next build",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "e2e:screenshots": "node e2e/screenshots.mjs"
   },
   "dependencies": {
     "@tailwindcss/typography": "0.5.20",
@@ -36,6 +37,7 @@
     "eslint-config-next": "16.5.1",
     "jsdom": "31.3.0",
     "kill-port": "2.0.1",
+    "playwright": "1.66.0",
     "prettier": "3.10.3",
     "prettier-plugin-tailwindcss": "0.8.1",
     "rimraf": "6.1.5",
@@ -49,5 +51,5 @@
     "url": "https://hieudoanm.github.io"
   },
   "license": "MIT",
-  "description": "open-csv \u2014 CSV & SQLite toolkit landing page"
+  "description": "open-csv — CSV & SQLite toolkit landing page"
 }
