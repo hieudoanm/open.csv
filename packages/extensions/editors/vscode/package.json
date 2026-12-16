@@ -36,7 +36,7 @@
   "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": "26.15.0",
-    "vscode": "1.150.0"
+    "vscode": "1.151.0"
   },
   "main": "./dist/extension.js",
   "activationEvents": [
