@@ -1,6 +1,6 @@
 [package]
 name = "open-csv-zed"
-version = "0.1.0"
+version = "0.0.1"
 edition = "2021"
 description = "Zed extension: CSV/TSV inspect, head and stats"
 license = "MIT"
