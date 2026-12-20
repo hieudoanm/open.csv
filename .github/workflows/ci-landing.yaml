@@ -1,0 +1,85 @@
+name: CI / Landing
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: ['master']
+    paths:
+      - 'packages/landing/**'
+      - '.github/workflows/ci-landing.yaml'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'turbo.json'
+      - 'package.json'
+      - 'assets/**'
+      - 'scripts/**'
+  pull_request:
+    paths:
+      - 'packages/landing/**'
+      - '.github/workflows/ci-landing.yaml'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'turbo.json'
+      - 'package.json'
+      - 'assets/**'
+      - 'scripts/**'
+  workflow_dispatch:
+
+concurrency:
+  group: ci-landing-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  landing-build:
+    name: Landing - Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm --filter @open-csv/landing typecheck
+
+      - name: Lint
+        run: pnpm --filter @open-csv/landing lint
+
+      - name: Test
+        run: pnpm --filter @open-csv/landing test
+
+      - name: Build
+        run: pnpm --filter @open-csv/landing build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: packages/landing/out
+
+  landing-deploy:
+    name: Landing - Deploy
+    needs: landing-build
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1
