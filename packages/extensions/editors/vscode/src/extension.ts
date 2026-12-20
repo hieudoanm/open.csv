@@ -50,7 +50,9 @@ export function activate(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(
     vscode.window.onDidChangeActiveTextEditor(refreshStatus),
-    vscode.window.onDidChangeTextEditorSelection((e) => refreshStatus(e.textEditor)),
+    vscode.window.onDidChangeTextEditorSelection((e) =>
+      refreshStatus(e.textEditor)
+    ),
     vscode.workspace.onDidChangeTextDocument((e) => {
       const editor = vscode.window.visibleTextEditors.find(
         (ed) => ed.document === e.document
@@ -68,6 +70,48 @@ export function activate(context: vscode.ExtensionContext): void {
     })
   );
   refreshStatus();
+
+  const applyCsvTransform = async (
+    argsForFile: (file: string) => string[]
+  ): Promise<void> => {
+    const doc = activeTableDocument('csv');
+    if (!doc) {
+      vscode.window.showWarningMessage('open-csv: no active CSV/TSV file');
+      return;
+    }
+    await doc.save();
+    const { code, stdout, stderr } = await runOpenCsv(
+      argsForFile(doc.fileName),
+      output
+    );
+    if (code !== 0) {
+      vscode.window.showErrorMessage(
+        `open-csv: transform failed — ${stderr.trim() || 'see output'}`
+      );
+      return;
+    }
+    const edit = new vscode.WorkspaceEdit();
+    edit.replace(
+      doc.uri,
+      new vscode.Range(doc.positionAt(0), doc.positionAt(doc.getText().length)),
+      stdout
+    );
+    if (await vscode.workspace.applyEdit(edit)) {
+      vscode.window.showInformationMessage('open-csv: CSV updated');
+    }
+  };
+
+  const positionInput = async (
+    title: string,
+    placeHolder: string
+  ): Promise<string | undefined> =>
+    vscode.window.showInputBox({
+      title,
+      placeHolder,
+      ignoreFocusOut: true,
+      validateInput: (value) =>
+        value.trim() ? undefined : 'Enter a 1-based position or range',
+    });
 
   context.subscriptions.push(
     vscode.commands.registerCommand('opencsv.inspectCsv', async () => {
@@ -100,6 +144,77 @@ export function activate(context: vscode.ExtensionContext): void {
       } else {
         vscode.window.showErrorMessage('open-csv: stats failed — see output');
       }
+    }),
+
+    vscode.commands.registerCommand('opencsv.deleteCsvRows', async () => {
+      const rows = await positionInput(
+        'Delete CSV rows',
+        'Rows to delete, e.g. 2,4-6 (1-based line numbers)'
+      );
+      if (!rows) return;
+      await applyCsvTransform((file) => [
+        'csv',
+        'delete-rows',
+        file,
+        '--rows',
+        rows.trim(),
+      ]);
+    }),
+
+    vscode.commands.registerCommand('opencsv.deleteCsvColumns', async () => {
+      const columns = await positionInput(
+        'Delete CSV columns',
+        'Columns to delete, e.g. 2,4-6 (1-based)'
+      );
+      if (!columns) return;
+      await applyCsvTransform((file) => [
+        'csv',
+        'delete-columns',
+        file,
+        '--columns',
+        columns.trim(),
+      ]);
+    }),
+
+    vscode.commands.registerCommand('opencsv.moveCsvRow', async () => {
+      const from = await positionInput('Move CSV row', 'Row to move (1-based)');
+      if (!from) return;
+      const to = await positionInput(
+        'Move CSV row',
+        'Destination row (1-based)'
+      );
+      if (!to) return;
+      await applyCsvTransform((file) => [
+        'csv',
+        'move-row',
+        file,
+        '--from',
+        from.trim(),
+        '--to',
+        to.trim(),
+      ]);
+    }),
+
+    vscode.commands.registerCommand('opencsv.moveCsvColumn', async () => {
+      const from = await positionInput(
+        'Move CSV column',
+        'Column to move (1-based)'
+      );
+      if (!from) return;
+      const to = await positionInput(
+        'Move CSV column',
+        'Destination column (1-based)'
+      );
+      if (!to) return;
+      await applyCsvTransform((file) => [
+        'csv',
+        'move-column',
+        file,
+        '--from',
+        from.trim(),
+        '--to',
+        to.trim(),
+      ]);
     }),
 
     vscode.commands.registerCommand('opencsv.toggleRainbow', () => {
@@ -142,8 +257,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
     vscode.commands.registerCommand('opencsv.sqliteTables', async () => {
       const db =
-        activeTableUri('sqlite') ??
-        (await pickDatabase('List SQLite tables'));
+        activeTableUri('sqlite') ?? (await pickDatabase('List SQLite tables'));
       if (!db) {
         return;
       }
@@ -184,8 +298,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
     vscode.commands.registerCommand('opencsv.sqliteExportCsv', async () => {
       const db =
-        activeTableUri('sqlite') ??
-        (await pickDatabase('Export SQLite table'));
+        activeTableUri('sqlite') ?? (await pickDatabase('Export SQLite table'));
       if (!db) {
         return;
       }

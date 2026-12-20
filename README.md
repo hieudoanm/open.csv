@@ -16,20 +16,22 @@ open-csv csv inspect sales.csv
 open-csv csv stats sales.csv --json
 open-csv csv query sales.csv --sql "SELECT region, SUM(units) FROM sales GROUP BY region"
 open-csv csv to-sqlite sales.csv warehouse.db
+open-csv csv move-row sales.csv --from 12 --to 3 > reordered.csv
+open-csv csv delete-columns sales.csv --columns 4,7-9 > slim.csv
 open-csv sqlite tables warehouse.db
 open-csv sqlite export warehouse.db revenue out.csv
 ```
 
 ## Packages
 
-| Path | What |
-| ---- | ---- |
-| `crates/open-csv-core` | Rust library — CSV sniffing/stats, SQLite helpers (`rusqlite`) |
-| `crates/open-csv-cli` | `open-csv` binary — thin clap layer over `open-csv-core` |
-| `packages/landing` | Next.js static site → GitHub Pages (`/open.csv/`) |
-| `packages/extensions/editors/vscode` | VS Code extension — rainbow columns, inspect/stats, CLI bridge |
-| `packages/extensions/editors/zed` | Zed extension — CSV slash commands (wasm) |
-| `packages/extensions/editors/jetbrains` | IntelliJ plugin — CSV/SQLite actions via the CLI |
+| Path                                    | What                                                           |
+| --------------------------------------- | -------------------------------------------------------------- |
+| `crates/open-csv-core`                  | Rust library — CSV sniffing/stats, SQLite helpers (`rusqlite`) |
+| `crates/open-csv-cli`                   | `open-csv` binary — thin clap layer over `open-csv-core`       |
+| `packages/landing`                      | Next.js static site → GitHub Pages (`/open.csv/`)              |
+| `packages/extensions/editors/vscode`    | VS Code extension — rainbow columns, inspect/stats, CLI bridge |
+| `packages/extensions/editors/zed`       | Zed extension — CSV slash commands (wasm)                      |
+| `packages/extensions/editors/jetbrains` | IntelliJ plugin — CSV/SQLite actions via the CLI               |
 
 The landing ships `/editors/lite` (single-grid CSV editor) and
 `/editors/full` (multi-sheet workbook) — browser apps migrated from the omni
@@ -47,6 +49,10 @@ open-csv csv head <file> [-n N] # first N rows
 open-csv csv stats <file>       # per-column fill/numeric/min/max/distinct
 open-csv csv query <file> --sql "…"   # SQL over the CSV (in-memory SQLite)
 open-csv csv to-sqlite <file> <db>    # import CSV → SQLite
+open-csv csv delete-rows <file> --rows 2,4-6 [-o out.csv]
+open-csv csv delete-columns <file> --columns 2,4-6 [-o out.csv]
+open-csv csv move-row <file> --from N --to N [-o out.csv]
+open-csv csv move-column <file> --from N --to N [-o out.csv]
 open-csv sqlite tables <db>
 open-csv sqlite schema <db> [table]
 open-csv sqlite query <db> <sql> [--limit N]
@@ -62,7 +68,9 @@ open-csv sqlite dbml <db> [-o file.dbml]                  # DBML schema
 
 `inspect`, `stats` and `sqlite query` emit JSON with `--json`/by default so
 they compose with `jq` and scripts. Delimiters (`,` `\t` `;` `|`) are sniffed
-automatically; override with `-d`.
+automatically; override with `-d`. Row positions are 1-based line numbers
+(including any header row); column positions are 1-based. Transformations write
+CSV to stdout unless `-o/--output` is given.
 
 ## Editor extensions
 
@@ -71,23 +79,27 @@ with one toolkit.
 
 - **VS Code** (`open-csv-vscode`): per-column rainbow highlighting
   (contributed theme colors), CSV/TSV language contributions, shape inspect,
-  column stats, an **editable SQLite custom editor** (open any `.db`/`.sqlite`
-  file — browse tables, edit cells, add/delete rows), DBML export, and
-  `csv to-sqlite` / `sqlite *` commands that shell out to the `open-csv`
-  CLI (`opencsv.cliPath` setting).
+  column stats, an **editable CSV custom editor** (edit cells; add, delete,
+  and move rows/columns), command-palette row/column transformations, an
+  **editable SQLite custom editor** (open any `.db`/`.sqlite` file — browse
+  tables, edit cells, add/delete rows), DBML export, and `csv to-sqlite` /
+  `sqlite *` commands that shell out to the `open-csv` CLI
+  (`opencsv.cliPath` setting).
 - **Zed** (`open-csv-zed`): wasm extension with `/open-csv-*` slash
-  commands — CSV inspect/head/stats parsed in-process, plus
-  `/open-csv-sqlite-{tables,rows,dbml,update,insert,delete}` delegated to
-  the `open-csv` CLI on PATH.
+  commands — CSV inspect/head/stats plus row/column delete/move transformations
+  parsed in-process (append `write` to rewrite the file through the CLI), and
+  `/open-csv-sqlite-{tables,rows,dbml,update,insert,delete}` delegated to the
+  `open-csv` CLI on PATH.
 - **JetBrains** (`open-csv-jetbrains`): Tools-menu actions for CSV inspect,
-  stats, SQLite import/tables/schema/query/export, an editable **SQLite
-  table browser** dialog, and DBML generation — all via the CLI.
+  stats, row/column delete/move, SQLite import/tables/schema/query/export, an
+  editable **SQLite table browser** dialog, and DBML generation — all via the CLI.
 
 ## Web editors
 
 `/editors/lite` — a single-grid CSV/TSV editor (cell editing, formulas, find,
-filters, CSV/TSV/XLSX export). `/editors/full` — the multi-sheet workbook
-(sheet tabs, frozen panes, comments, fill handle, localStorage persistence).
+filters, row/column add/delete/move, CSV/TSV/XLSX export). `/editors/full` —
+the multi-sheet workbook (sheet tabs, frozen panes, comments, fill handle,
+localStorage persistence).
 Both are static, client-side only, and need no account.
 
 ## Development

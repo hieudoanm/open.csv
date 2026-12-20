@@ -10,6 +10,8 @@ import {
   deleteActiveColumn,
   deleteActiveRow,
   getActiveSheet,
+  moveActiveColumn,
+  moveActiveRow,
   removeSheet,
   renameSheet,
   setActiveCell,
@@ -48,7 +50,8 @@ import type {
   Workbook,
 } from '@/lib/editors/csv/types';
 
-const escapeRegex = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRegex = (value: string): string =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 interface EditorApi {
   containerRef: React.RefObject<HTMLDivElement | null>;
@@ -109,6 +112,8 @@ interface EditorApi {
   onAddColumn: () => void;
   onDeleteRow: () => void;
   onDeleteColumn: () => void;
+  onMoveRow: (direction: 'up' | 'down') => void;
+  onMoveColumn: (direction: 'left' | 'right') => void;
   onAddSheet: () => void;
   onRemoveSheet: (id: string) => void;
   onRenameSheet: (id: string, name: string) => void;
@@ -120,7 +125,7 @@ interface EditorApi {
 export const useEditor = (
   workbook: Workbook,
   setWorkbook: (updater: Workbook | ((prev: Workbook) => Workbook)) => void,
-  reset: (workbook: Workbook) => void,
+  reset: (workbook: Workbook) => void
 ): EditorApi => {
   const containerRef = useRef<HTMLDivElement>(null);
   const activeSheet = getActiveSheet(workbook);
@@ -174,14 +179,18 @@ export const useEditor = (
   }, [findText, activeSheet.grid]);
 
   const currentMatch =
-    findResults.length > 0 ? findResults[Math.min(findCurrent, findResults.length - 1)] : null;
+    findResults.length > 0
+      ? findResults[Math.min(findCurrent, findResults.length - 1)]
+      : null;
 
   const filteredRows = useMemo<number[] | null>(() => {
     if (!filter || !filter.text) return null;
     const needle = filter.text.toLowerCase();
     return activeSheet.grid
       .map((row, index) => ({ row, index }))
-      .filter(({ row }) => (row[filter.col] ?? '').toLowerCase().includes(needle))
+      .filter(({ row }) =>
+        (row[filter.col] ?? '').toLowerCase().includes(needle)
+      )
       .map(({ index }) => index);
   }, [filter, activeSheet.grid]);
 
@@ -189,23 +198,26 @@ export const useEditor = (
     (position: CellPosition, extend = false): void => {
       const next = clampPosition(position, activeSheet.grid);
       setSelection((prev) =>
-        extend ? { anchor: prev.anchor, focus: next } : { anchor: next, focus: next },
+        extend
+          ? { anchor: prev.anchor, focus: next }
+          : { anchor: next, focus: next }
       );
       focusGrid();
     },
-    [activeSheet.grid, focusGrid],
+    [activeSheet.grid, focusGrid]
   );
 
   const onStartEdit = useCallback(
     (position: CellPosition, initial?: string): void => {
-      const value = initial ?? activeSheet.grid[position.row]?.[position.col] ?? '';
+      const value =
+        initial ?? activeSheet.grid[position.row]?.[position.col] ?? '';
       editingRef.current = position;
       editBufferRef.current = value;
       setEditing(position);
       setEditBuffer(value);
       focusGrid();
     },
-    [activeSheet.grid, focusGrid],
+    [activeSheet.grid, focusGrid]
   );
 
   const moveFocus = useCallback(
@@ -213,12 +225,14 @@ export const useEditor = (
       setSelection((prev) => {
         const next = clampPosition(
           { row: prev.focus.row + dRow, col: prev.focus.col + dCol },
-          activeSheet.grid,
+          activeSheet.grid
         );
-        return extend ? { anchor: prev.anchor, focus: next } : { anchor: next, focus: next };
+        return extend
+          ? { anchor: prev.anchor, focus: next }
+          : { anchor: next, focus: next };
       });
     },
-    [activeSheet.grid],
+    [activeSheet.grid]
   );
 
   const onCommitEdit = useCallback(
@@ -227,12 +241,14 @@ export const useEditor = (
       if (!position) return;
       editingRef.current = null;
       const value = editBufferRef.current;
-      setWorkbook((prev) => setActiveCell(prev, position.row, position.col, value));
+      setWorkbook((prev) =>
+        setActiveCell(prev, position.row, position.col, value)
+      );
       setEditing(null);
       moveFocus(offsetRow, offsetCol);
       focusGrid();
     },
-    [setWorkbook, moveFocus, focusGrid],
+    [setWorkbook, moveFocus, focusGrid]
   );
 
   const onEditBufferChange = (value: string): void => {
@@ -240,7 +256,9 @@ export const useEditor = (
     setEditBuffer(value);
   };
 
-  const onCellKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
+  const onCellKeyDown = (
+    event: React.KeyboardEvent<HTMLInputElement>
+  ): void => {
     event.stopPropagation();
     if (event.key === 'Escape') {
       editingRef.current = null;
@@ -258,10 +276,50 @@ export const useEditor = (
     setWorkbook((prev) =>
       selectionCells(selection).reduce(
         (acc, cell) => setActiveCell(acc, cell.row, cell.col, ''),
-        prev,
-      ),
+        prev
+      )
     );
   }, [selection, setWorkbook]);
+
+  const onMoveRow = useCallback(
+    (direction: 'up' | 'down'): void => {
+      const from = selection.focus.row;
+      const to = from + (direction === 'up' ? -1 : 1);
+      if (to < 0 || to >= activeSheet.grid.length) return;
+      setWorkbook((prev) => moveActiveRow(prev, from, to));
+      setSelection((prev) => ({
+        anchor:
+          prev.anchor.row === from ? { ...prev.anchor, row: to } : prev.anchor,
+        focus: { ...prev.focus, row: to },
+      }));
+      setCommentDraft(null);
+      focusGrid();
+    },
+    [activeSheet.grid.length, focusGrid, selection.focus.row, setWorkbook]
+  );
+
+  const onMoveColumn = useCallback(
+    (direction: 'left' | 'right'): void => {
+      const from = selection.focus.col;
+      const to = from + (direction === 'left' ? -1 : 1);
+      if (to < 0 || to >= (activeSheet.grid[0]?.length ?? 0)) return;
+      setWorkbook((prev) => moveActiveColumn(prev, from, to));
+      setSelection((prev) => ({
+        anchor:
+          prev.anchor.col === from ? { ...prev.anchor, col: to } : prev.anchor,
+        focus: { ...prev.focus, col: to },
+      }));
+      setFilter((current) => {
+        if (!current) return current;
+        if (current.col === from) return { ...current, col: to };
+        if (current.col === to) return { ...current, col: from };
+        return current;
+      });
+      setCommentDraft(null);
+      focusGrid();
+    },
+    [activeSheet.grid, focusGrid, selection.focus.col, setWorkbook]
+  );
 
   const onGridKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
     if (editing) return;
@@ -283,6 +341,14 @@ export const useEditor = (
       return;
     }
     const isPrintable = event.key.length === 1 && !modifier && !event.altKey;
+    if (event.altKey && event.shiftKey && event.key.startsWith('Arrow')) {
+      event.preventDefault();
+      if (event.key === 'ArrowUp') onMoveRow('up');
+      else if (event.key === 'ArrowDown') onMoveRow('down');
+      else if (event.key === 'ArrowLeft') onMoveColumn('left');
+      else if (event.key === 'ArrowRight') onMoveColumn('right');
+      return;
+    }
     if (event.key === 'Tab') {
       event.preventDefault();
       moveFocus(0, event.shiftKey ? -1 : 1);
@@ -329,7 +395,7 @@ export const useEditor = (
       event.preventDefault();
       event.clipboardData.setData('text/plain', selectionText());
     },
-    [editing, selectionText],
+    [editing, selectionText]
   );
 
   const onCut = useCallback(
@@ -339,7 +405,7 @@ export const useEditor = (
       event.clipboardData.setData('text/plain', selectionText());
       clearSelection();
     },
-    [editing, selectionText, clearSelection],
+    [editing, selectionText, clearSelection]
   );
 
   const onPaste = useCallback(
@@ -367,41 +433,49 @@ export const useEditor = (
         return next;
       });
     },
-    [editing, selection.focus, setWorkbook],
+    [editing, selection.focus, setWorkbook]
   );
 
   const onResizeColumn = useCallback(
-    (col: number, width: number) => setWorkbook((prev) => setActiveColumnWidth(prev, col, width)),
-    [setWorkbook],
+    (col: number, width: number) =>
+      setWorkbook((prev) => setActiveColumnWidth(prev, col, width)),
+    [setWorkbook]
   );
 
   const onResizeRow = useCallback(
-    (row: number, height: number) => setWorkbook((prev) => setActiveRowHeight(prev, row, height)),
-    [setWorkbook],
+    (row: number, height: number) =>
+      setWorkbook((prev) => setActiveRowHeight(prev, row, height)),
+    [setWorkbook]
   );
 
   const onAutoFill = useCallback(
     (source: Bounds, target: Bounds): void => {
       setWorkbook((prev) => {
         let next = prev;
-        fillRegion(getActiveSheet(prev).grid, source, target).forEach(({ row, col, value }) => {
-          next = setActiveCell(next, row, col, value);
-        });
+        fillRegion(getActiveSheet(prev).grid, source, target).forEach(
+          ({ row, col, value }) => {
+            next = setActiveCell(next, row, col, value);
+          }
+        );
         return next;
       });
     },
-    [setWorkbook],
+    [setWorkbook]
   );
 
   const onSort = useCallback(
     (direction: 'asc' | 'desc') => {
-      setWorkbook((prev) => sortActiveSheet(prev, selection.focus.col, direction));
+      setWorkbook((prev) =>
+        sortActiveSheet(prev, selection.focus.col, direction)
+      );
     },
-    [selection.focus.col, setWorkbook],
+    [selection.focus.col, setWorkbook]
   );
 
   const onToggleFilter = useCallback((): void => {
-    setFilter((current) => (current ? null : { col: selection.focus.col, text: '' }));
+    setFilter((current) =>
+      current ? null : { col: selection.focus.col, text: '' }
+    );
   }, [selection.focus.col]);
 
   const onFilterColChange = useCallback((col: number): void => {
@@ -424,7 +498,9 @@ export const useEditor = (
 
   const onFindPrev = useCallback((): void => {
     if (findResults.length === 0) return;
-    setFindCurrent((current) => (current - 1 + findResults.length) % findResults.length);
+    setFindCurrent(
+      (current) => (current - 1 + findResults.length) % findResults.length
+    );
   }, [findResults.length]);
 
   const onFindNext = useCallback((): void => {
@@ -435,8 +511,13 @@ export const useEditor = (
   const onReplace = useCallback((): void => {
     if (!currentMatch || !findText) return;
     const cell = activeSheet.grid[currentMatch.row][currentMatch.col];
-    const replaced = cell.replace(new RegExp(escapeRegex(findText), 'gi'), replaceText);
-    setWorkbook((prev) => setActiveCell(prev, currentMatch.row, currentMatch.col, replaced));
+    const replaced = cell.replace(
+      new RegExp(escapeRegex(findText), 'gi'),
+      replaceText
+    );
+    setWorkbook((prev) =>
+      setActiveCell(prev, currentMatch.row, currentMatch.col, replaced)
+    );
   }, [currentMatch, findText, replaceText, activeSheet.grid, setWorkbook]);
 
   const onReplaceAll = useCallback((): void => {
@@ -469,7 +550,10 @@ export const useEditor = (
       setCommentDraft(null);
       return;
     }
-    setCommentText(activeSheet.comments[`${selection.focus.row}:${selection.focus.col}`] ?? '');
+    setCommentText(
+      activeSheet.comments[`${selection.focus.row}:${selection.focus.col}`] ??
+        ''
+    );
     setCommentDraft({
       row: selection.focus.row,
       col: selection.focus.col,
@@ -479,14 +563,21 @@ export const useEditor = (
   const onSaveComment = useCallback((): void => {
     if (!commentDraft) return;
     setWorkbook((prev) =>
-      setActiveCellComment(prev, commentDraft.row, commentDraft.col, commentText),
+      setActiveCellComment(
+        prev,
+        commentDraft.row,
+        commentDraft.col,
+        commentText
+      )
     );
     setCommentDraft(null);
   }, [commentDraft, commentText, setWorkbook]);
 
   const onDeleteComment = useCallback((): void => {
     if (!commentDraft) return;
-    setWorkbook((prev) => setActiveCellComment(prev, commentDraft.row, commentDraft.col, ''));
+    setWorkbook((prev) =>
+      setActiveCellComment(prev, commentDraft.row, commentDraft.col, '')
+    );
     setCommentDraft(null);
   }, [commentDraft, setWorkbook]);
 
@@ -512,22 +603,25 @@ export const useEditor = (
       setEditing(null);
       setFilter(null);
     },
-    [setWorkbook],
+    [setWorkbook]
   );
 
   const onExport = useCallback(
     (format: ExportFormat) => downloadWorkbook(workbook, format),
-    [workbook],
+    [workbook]
   );
 
   const onPrint = useCallback((): void => {
     window.print();
   }, []);
 
-  const onAddRow = useCallback(() => setWorkbook((prev) => addActiveRow(prev)), [setWorkbook]);
+  const onAddRow = useCallback(
+    () => setWorkbook((prev) => addActiveRow(prev)),
+    [setWorkbook]
+  );
   const onAddColumn = useCallback(
     () => setWorkbook((prev) => addActiveColumn(prev)),
-    [setWorkbook],
+    [setWorkbook]
   );
   const onDeleteRow = useCallback(
     () =>
@@ -536,7 +630,7 @@ export const useEditor = (
         if (sheet.grid.length <= 1) return prev;
         return deleteActiveRow(prev, selection.focus.row);
       }),
-    [selection.focus.row, setWorkbook],
+    [selection.focus.row, setWorkbook]
   );
   const onDeleteColumn = useCallback(
     () =>
@@ -545,17 +639,21 @@ export const useEditor = (
         if ((sheet.grid[0]?.length ?? 1) <= 1) return prev;
         return deleteActiveColumn(prev, selection.focus.col);
       }),
-    [selection.focus.col, setWorkbook],
+    [selection.focus.col, setWorkbook]
   );
 
-  const onAddSheet = useCallback(() => setWorkbook((prev) => addSheet(prev)), [setWorkbook]);
+  const onAddSheet = useCallback(
+    () => setWorkbook((prev) => addSheet(prev)),
+    [setWorkbook]
+  );
   const onRemoveSheet = useCallback(
     (id: string) => setWorkbook((prev) => removeSheet(prev, id)),
-    [setWorkbook],
+    [setWorkbook]
   );
   const onRenameSheet = useCallback(
-    (id: string, name: string) => setWorkbook((prev) => renameSheet(prev, id, name)),
-    [setWorkbook],
+    (id: string, name: string) =>
+      setWorkbook((prev) => renameSheet(prev, id, name)),
+    [setWorkbook]
   );
   const onSelectSheet = useCallback(
     (id: string): void => {
@@ -567,7 +665,7 @@ export const useEditor = (
       setFindText('');
       setFindCurrent(0);
     },
-    [setWorkbook],
+    [setWorkbook]
   );
 
   const onSetFreeze = useCallback(
@@ -580,9 +678,11 @@ export const useEditor = (
             : mode === 'both'
               ? { frozenRows: 1, frozenCols: 1 }
               : { frozenRows: 0, frozenCols: 0 };
-      setWorkbook((prev) => setActiveFreeze(prev, frozen.frozenRows, frozen.frozenCols));
+      setWorkbook((prev) =>
+        setActiveFreeze(prev, frozen.frozenRows, frozen.frozenCols)
+      );
     },
-    [setWorkbook],
+    [setWorkbook]
   );
 
   const onToggleShortcuts = useCallback((): void => {
@@ -591,16 +691,20 @@ export const useEditor = (
 
   const onFormatChange = useCallback(
     (format: NumberFormat) => {
-      setWorkbook((prev) => setActiveCellFormats(prev, selectionCells(selection), format));
+      setWorkbook((prev) =>
+        setActiveCellFormats(prev, selectionCells(selection), format)
+      );
     },
-    [selection, setWorkbook],
+    [selection, setWorkbook]
   );
 
   const onAlignmentChange = useCallback(
     (alignment: Alignment) => {
-      setWorkbook((prev) => setActiveCellAlignments(prev, selectionCells(selection), alignment));
+      setWorkbook((prev) =>
+        setActiveCellAlignments(prev, selectionCells(selection), alignment)
+      );
     },
-    [selection, setWorkbook],
+    [selection, setWorkbook]
   );
 
   const bounds = selectionBounds(selection);
@@ -608,8 +712,16 @@ export const useEditor = (
   const rangeLabel = samePosition(selection.anchor, selection.focus)
     ? activeLabel
     : `${columnToLabel(bounds.left)}${bounds.top + 1}:${columnToLabel(bounds.right)}${bounds.bottom + 1}`;
-  const activeFormat = cellFormat(activeSheet, selection.focus.row, selection.focus.col);
-  const activeAlignment = cellAlignment(activeSheet, selection.focus.row, selection.focus.col);
+  const activeFormat = cellFormat(
+    activeSheet,
+    selection.focus.row,
+    selection.focus.col
+  );
+  const activeAlignment = cellAlignment(
+    activeSheet,
+    selection.focus.row,
+    selection.focus.col
+  );
 
   return {
     containerRef,
@@ -668,6 +780,8 @@ export const useEditor = (
     onAddColumn,
     onDeleteRow,
     onDeleteColumn,
+    onMoveRow,
+    onMoveColumn,
     onAddSheet,
     onRemoveSheet,
     onRenameSheet,

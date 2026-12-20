@@ -69,6 +69,16 @@ class CsvEditorProvider implements vscode.CustomTextEditorProvider {
     webviewPanel.webview.onDidReceiveMessage((msg: WebviewMessage) =>
       this.onMessage(document, webviewPanel.webview, msg)
     );
+    const changeSubscription = vscode.workspace.onDidChangeTextDocument(
+      (event) => {
+        const key = document.uri.toString();
+        if (event.document.uri.toString() !== key || this.ownEdits.has(key)) {
+          return;
+        }
+        this.post(document, webviewPanel.webview);
+      }
+    );
+    webviewPanel.onDidDispose(() => changeSubscription.dispose());
     this.post(document, webviewPanel.webview);
   }
 
@@ -135,6 +145,8 @@ class CsvEditorProvider implements vscode.CustomTextEditorProvider {
   tr.head td { background: var(--vscode-editor-inactiveSelectionBackground); font-weight: 600; position: sticky; top: 0; z-index: 1; }
   input { width: 100%; min-width: 90px; border: 0; outline: none; background: transparent; color: var(--vscode-editor-foreground); font: inherit; padding: 4px 6px; box-sizing: border-box; }
   input:focus { background: var(--vscode-editor-selectionBackground); }
+  td.selected-row, td.selected-col { background: var(--vscode-editor-inactiveSelectionBackground); }
+  td.rowhead { cursor: pointer; }
   .btn { margin: 0 10px 10px; }
 </style>
 </head>
@@ -145,6 +157,12 @@ class CsvEditorProvider implements vscode.CustomTextEditorProvider {
   <span style="flex:1"></span>
   <button id="addrow">+ Row</button>
   <button id="addcol">+ Column</button>
+  <button id="delrow">− Row</button>
+  <button id="delcol">− Column</button>
+  <button id="rowup">Row ↑</button>
+  <button id="rowdown">Row ↓</button>
+  <button id="colleft">Col ←</button>
+  <button id="colright">Col →</button>
 </div>
 <div id="grid-wrap"><table id="grid"></table></div>
 <button id="savebtn" class="btn">Save now</button>
@@ -156,6 +174,7 @@ let rows = [];
 let delim = ',';
 let dirty = false;
 let saveTimer = null;
+let selected = { r: 0, c: 0 };
 
 function parseCsv(text, d) {
   const out = [];
@@ -205,17 +224,27 @@ function render() {
     const tr = document.createElement('tr');
     if (r === 0) tr.className = 'head';
     const rh = document.createElement('td');
-    rh.className = 'rowhead';
+    rh.className = 'rowhead' + (r === selected.r ? ' selected-row' : '');
     rh.textContent = String(r + 1);
+    rh.addEventListener('click', () => {
+      selected = { r, c: selected.c };
+      paintSelection();
+    });
     tr.appendChild(rh);
     for (let c = 0; c < cols; c++) {
       const td = document.createElement('td');
+      if (r === selected.r) td.classList.add('selected-row');
+      if (c === selected.c) td.classList.add('selected-col');
       const inp = document.createElement('input');
       inp.value = rows[r][c] ?? '';
       inp.addEventListener('input', () => {
         while (rows[r].length < cols) rows[r].push('');
         rows[r][c] = inp.value;
         markDirty();
+      });
+      inp.addEventListener('focus', () => {
+        selected = { r, c };
+        paintSelection();
       });
       td.appendChild(inp);
       tr.appendChild(td);
@@ -224,6 +253,15 @@ function render() {
   }
   statusEl.textContent =
     rows.length + ' rows × ' + cols + ' cols' + (dirty ? ' • unsaved' : '');
+}
+
+function paintSelection() {
+  Array.from(grid.children).forEach((tr, r) => {
+    Array.from(tr.children).forEach((td, index) => {
+      td.classList.toggle('selected-row', r === selected.r);
+      if (index > 0) td.classList.toggle('selected-col', index - 1 === selected.c);
+    });
+  });
 }
 
 function markDirty() {
@@ -249,6 +287,67 @@ document.getElementById('addrow').addEventListener('click', () => {
 document.getElementById('addcol').addEventListener('click', () => {
   for (const r of rows) r.push('');
   render(); markDirty();
+});
+
+function normalizeRows() {
+  const cols = colCount();
+  rows = rows.map((row) => {
+    const next = row.slice();
+    while (next.length < cols) next.push('');
+    return next;
+  });
+}
+
+function deleteRow() {
+  if (rows.length <= 1) return;
+  rows.splice(selected.r, 1);
+  selected.r = Math.min(selected.r, rows.length - 1);
+  render(); markDirty();
+}
+
+function deleteColumn() {
+  if (colCount() <= 1) return;
+  for (const row of rows) row.splice(selected.c, 1);
+  selected.c = Math.min(selected.c, colCount() - 1);
+  render(); markDirty();
+}
+
+function moveRow(delta) {
+  const to = selected.r + delta;
+  if (to < 0 || to >= rows.length) return;
+  const row = rows.splice(selected.r, 1)[0];
+  rows.splice(to, 0, row);
+  selected.r = to;
+  render(); markDirty();
+}
+
+function moveColumn(delta) {
+  const cols = colCount();
+  const to = selected.c + delta;
+  if (to < 0 || to >= cols) return;
+  normalizeRows();
+  for (const row of rows) {
+    const cell = row.splice(selected.c, 1)[0];
+    row.splice(to, 0, cell);
+  }
+  selected.c = to;
+  render(); markDirty();
+}
+
+document.getElementById('delrow').addEventListener('click', deleteRow);
+document.getElementById('delcol').addEventListener('click', deleteColumn);
+document.getElementById('rowup').addEventListener('click', () => moveRow(-1));
+document.getElementById('rowdown').addEventListener('click', () => moveRow(1));
+document.getElementById('colleft').addEventListener('click', () => moveColumn(-1));
+document.getElementById('colright').addEventListener('click', () => moveColumn(1));
+document.addEventListener('keydown', (event) => {
+  if (!event.altKey || !event.shiftKey) return;
+  if (event.key === 'ArrowUp') moveRow(-1);
+  else if (event.key === 'ArrowDown') moveRow(1);
+  else if (event.key === 'ArrowLeft') moveColumn(-1);
+  else if (event.key === 'ArrowRight') moveColumn(1);
+  else return;
+  event.preventDefault();
 });
 
 window.addEventListener('message', (e) => {

@@ -1,6 +1,6 @@
 id = "open-csv"
 name = "OpenCSV"
-description = "CSV/TSV tools for the open-csv toolkit: inspect, stats and head"
+description = "CSV/TSV tools for the open-csv toolkit: inspect, stats, head, and row/column transformations"
 version = "0.0.1"
 schema_version = 1
 authors = ["Hieu Doan <hieu.doan.professional@gmail.com>"]
@@ -17,6 +17,22 @@ requires_argument = true
 
 [slash_commands.open-csv-stats]
 description = "Per-column stats for a CSV/TSV file: /open-csv-stats <file.csv>"
+requires_argument = true
+
+[slash_commands.open-csv-delete-rows]
+description = "Delete rows or return transformed CSV text: /open-csv-delete-rows <file.csv> <rows> [write]"
+requires_argument = true
+
+[slash_commands.open-csv-delete-columns]
+description = "Delete columns or return transformed CSV text: /open-csv-delete-columns <file.csv> <columns> [write]"
+requires_argument = true
+
+[slash_commands.open-csv-move-row]
+description = "Move a row or return transformed CSV text: /open-csv-move-row <file.csv> <from> <to> [write]"
+requires_argument = true
+
+[slash_commands.open-csv-move-column]
+description = "Move a column or return transformed CSV text: /open-csv-move-column <file.csv> <from> <to> [write]"
 requires_argument = true
 
 [slash_commands.open-csv-sqlite-tables]

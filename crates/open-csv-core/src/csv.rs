@@ -13,6 +13,8 @@ pub enum CsvError {
     Io(#[from] std::io::Error),
     #[error("csv: {0}")]
     Csv(#[from] csv::Error),
+    #[error("{0}")]
+    InvalidInput(String),
 }
 
 /// Delimiter candidates tried in order when sniffing a file.
@@ -108,6 +110,125 @@ pub fn read_records(
 /// validated the file exists.
 pub fn delimiter_of(path: &Path) -> u8 {
     sniff_delimiter(path).unwrap_or(b',')
+}
+
+fn invalid(message: impl Into<String>) -> CsvError {
+    CsvError::InvalidInput(message.into())
+}
+
+fn validate_index(index: usize, len: usize, what: &str) -> Result<(), CsvError> {
+    if index < len {
+        Ok(())
+    } else {
+        Err(invalid(format!(
+            "{what} index {} is out of range (1-based valid range: 1..={len})",
+            index + 1
+        )))
+    }
+}
+
+/// Delete zero-based row indexes from `records`.
+pub fn delete_rows(
+    records: &[csv::StringRecord],
+    rows: &std::collections::BTreeSet<usize>,
+) -> Result<Vec<csv::StringRecord>, CsvError> {
+    for &row in rows {
+        validate_index(row, records.len(), "row")?;
+    }
+    Ok(records
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| !rows.contains(index))
+        .map(|(_, record)| record.clone())
+        .collect())
+}
+
+/// Delete zero-based column indexes from `records`.
+pub fn delete_columns(
+    records: &[csv::StringRecord],
+    columns: &std::collections::BTreeSet<usize>,
+) -> Result<Vec<csv::StringRecord>, CsvError> {
+    let width = records
+        .iter()
+        .map(csv::StringRecord::len)
+        .max()
+        .unwrap_or(0);
+    for &column in columns {
+        validate_index(column, width, "column")?;
+    }
+    Ok(records
+        .iter()
+        .map(|record| {
+            csv::StringRecord::from(
+                record
+                    .iter()
+                    .enumerate()
+                    .filter(|(index, _)| !columns.contains(index))
+                    .map(|(_, value)| value.to_string())
+                    .collect::<Vec<_>>(),
+            )
+        })
+        .collect())
+}
+
+/// Move one zero-based row index to another zero-based row index.
+pub fn move_row(
+    records: &[csv::StringRecord],
+    from: usize,
+    to: usize,
+) -> Result<Vec<csv::StringRecord>, CsvError> {
+    validate_index(from, records.len(), "row")?;
+    validate_index(to, records.len(), "row")?;
+    let mut rows = records.to_vec();
+    let row = rows.remove(from);
+    rows.insert(to, row);
+    Ok(rows)
+}
+
+/// Move one zero-based column index to another zero-based column index.
+///
+/// Rows are padded to the widest record while moving so missing trailing
+/// fields retain their logical empty-cell positions.
+pub fn move_column(
+    records: &[csv::StringRecord],
+    from: usize,
+    to: usize,
+) -> Result<Vec<csv::StringRecord>, CsvError> {
+    let width = records
+        .iter()
+        .map(csv::StringRecord::len)
+        .max()
+        .unwrap_or(0);
+    validate_index(from, width, "column")?;
+    validate_index(to, width, "column")?;
+    Ok(records
+        .iter()
+        .map(|record| {
+            let mut fields = record.iter().map(str::to_string).collect::<Vec<_>>();
+            fields.resize(width, String::new());
+            let value = fields.remove(from);
+            fields.insert(to, value);
+            csv::StringRecord::from(fields)
+        })
+        .collect())
+}
+
+/// Write records using the requested delimiter, preserving inconsistent row
+/// lengths when they exist.
+pub fn write_records<W: std::io::Write>(
+    writer: W,
+    records: &[csv::StringRecord],
+    delimiter: u8,
+) -> Result<(), CsvError> {
+    let mut writer = csv::WriterBuilder::new()
+        .delimiter(delimiter)
+        .flexible(true)
+        .from_writer(writer);
+    for record in records {
+        writer.write_record(record)?;
+    }
+    writer.flush()?;
+    Ok(())
 }
 
 #[derive(Debug, Clone, Serialize)]

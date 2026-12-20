@@ -10,6 +10,7 @@ import com.intellij.openapi.fileChooser.FileChooser
 import com.intellij.openapi.fileChooser.FileChooserDescriptor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
+import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFile
 import com.opencsv.idea.OpenCsvCli
 import com.opencsv.idea.OpenCsvSettings
@@ -126,6 +127,112 @@ class CsvStatsAction : AnAction(
         runCli(project, OpenCsvCli.statsArgs(path)) { output ->
             notifyInfo(project, output.trim().take(900))
         }
+    }
+}
+
+private fun input(project: Project, title: String, message: String): String? =
+    Messages.showInputDialog(project, message, title, null)?.trim()?.ifEmpty { null }
+
+private fun transformNotification(project: Project, path: String): (String) -> Unit = {
+    LocalFileSystem.getInstance().refreshAndFindFileByPath(path)?.refresh(false, false)
+    notifyInfo(project, "open-csv: updated $path")
+}
+
+/** `open-csv csv delete-rows` — delete 1-based row positions in place. */
+class DeleteCsvRowsAction : AnAction(
+    "Delete CSV Rows",
+    "Delete rows from the selected CSV/TSV file",
+    null,
+) {
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabledAndVisible = e.project != null
+    }
+
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val path = requireCsv(e, project) ?: return
+        val rows = input(
+            project,
+            "Delete CSV Rows",
+            "Rows to delete, e.g. 2,4-6 (1-based line numbers including any header):",
+        ) ?: return
+        runCli(
+            project,
+            OpenCsvCli.deleteRowsArgs(path, rows, path),
+            transformNotification(project, path),
+        )
+    }
+}
+
+/** `open-csv csv delete-columns` — delete 1-based column positions in place. */
+class DeleteCsvColumnsAction : AnAction(
+    "Delete CSV Columns",
+    "Delete columns from the selected CSV/TSV file",
+    null,
+) {
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabledAndVisible = e.project != null
+    }
+
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val path = requireCsv(e, project) ?: return
+        val columns = input(
+            project,
+            "Delete CSV Columns",
+            "Columns to delete, e.g. 2,4-6 (1-based):",
+        ) ?: return
+        runCli(
+            project,
+            OpenCsvCli.deleteColumnsArgs(path, columns, path),
+            transformNotification(project, path),
+        )
+    }
+}
+
+/** `open-csv csv move-row` — move one row in place. */
+class MoveCsvRowAction : AnAction(
+    "Move CSV Row",
+    "Move a row in the selected CSV/TSV file",
+    null,
+) {
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabledAndVisible = e.project != null
+    }
+
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val path = requireCsv(e, project) ?: return
+        val from = input(project, "Move CSV Row", "Row to move (1-based line number):") ?: return
+        val to = input(project, "Move CSV Row", "Destination row (1-based line number):") ?: return
+        runCli(
+            project,
+            OpenCsvCli.moveRowArgs(path, from, to, path),
+            transformNotification(project, path),
+        )
+    }
+}
+
+/** `open-csv csv move-column` — move one column in place. */
+class MoveCsvColumnAction : AnAction(
+    "Move CSV Column",
+    "Move a column in the selected CSV/TSV file",
+    null,
+) {
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabledAndVisible = e.project != null
+    }
+
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val path = requireCsv(e, project) ?: return
+        val from = input(project, "Move CSV Column", "Column to move (1-based):") ?: return
+        val to = input(project, "Move CSV Column", "Destination column (1-based):") ?: return
+        runCli(
+            project,
+            OpenCsvCli.moveColumnArgs(path, from, to, path),
+            transformNotification(project, path),
+        )
     }
 }
 

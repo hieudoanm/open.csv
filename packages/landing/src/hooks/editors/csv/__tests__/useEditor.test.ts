@@ -11,7 +11,7 @@ import { vi } from 'vitest';
 
 const gridKey = (
   key: string,
-  extra: Record<string, unknown> = {},
+  extra: Record<string, unknown> = {}
 ): React.KeyboardEvent<HTMLDivElement> =>
   ({
     key,
@@ -23,11 +23,13 @@ const gridKey = (
 
 const cellKey = (
   key: string,
-  extra: Record<string, unknown> = {},
+  extra: Record<string, unknown> = {}
 ): React.KeyboardEvent<HTMLInputElement> =>
   gridKey(key, extra) as unknown as React.KeyboardEvent<HTMLInputElement>;
 
-const clipboardEvent = (clipboardData: Partial<DataTransfer>): React.ClipboardEvent =>
+const clipboardEvent = (
+  clipboardData: Partial<DataTransfer>
+): React.ClipboardEvent =>
   ({
     clipboardData,
     preventDefault: vi.fn(),
@@ -35,13 +37,17 @@ const clipboardEvent = (clipboardData: Partial<DataTransfer>): React.ClipboardEv
 
 const renderEditor = (initial?: Workbook) => {
   let workbook = initial ?? createWorkbook();
-  const setWorkbook = vi.fn((updater: Workbook | ((prev: Workbook) => Workbook)) => {
-    workbook = typeof updater === 'function' ? updater(workbook) : updater;
-  });
+  const setWorkbook = vi.fn(
+    (updater: Workbook | ((prev: Workbook) => Workbook)) => {
+      workbook = typeof updater === 'function' ? updater(workbook) : updater;
+    }
+  );
   const reset = vi.fn((next: Workbook) => {
     workbook = next;
   });
-  const { result, rerender } = renderHook(() => useEditor(workbook, setWorkbook, reset));
+  const { result, rerender } = renderHook(() =>
+    useEditor(workbook, setWorkbook, reset)
+  );
   const refresh = (): void => rerender();
   return { result, refresh, setWorkbook, reset, getWorkbook: () => workbook };
 };
@@ -75,8 +81,12 @@ describe('useEditor', () => {
   it('extends the selection with Shift and reports a range', () => {
     const { result } = renderEditor();
     act(() => result.current.onSelect({ row: 0, col: 0 }));
-    act(() => result.current.onGridKeyDown(gridKey('ArrowRight', { shiftKey: true })));
-    act(() => result.current.onGridKeyDown(gridKey('ArrowDown', { shiftKey: true })));
+    act(() =>
+      result.current.onGridKeyDown(gridKey('ArrowRight', { shiftKey: true }))
+    );
+    act(() =>
+      result.current.onGridKeyDown(gridKey('ArrowDown', { shiftKey: true }))
+    );
     expect(result.current.selection.anchor).toEqual({ row: 0, col: 0 });
     expect(result.current.selection.focus).toEqual({ row: 1, col: 1 });
     expect(result.current.activeLabel).toBe('B2');
@@ -160,11 +170,21 @@ describe('useEditor', () => {
     const setData = vi.fn();
     const cutSetData = vi.fn();
     const getData = vi.fn(() => 'should-not-paste');
-    act(() => result.current.onCopy(clipboardEvent({ setData } as unknown as DataTransfer)));
     act(() =>
-      result.current.onCut(clipboardEvent({ setData: cutSetData } as unknown as DataTransfer)),
+      result.current.onCopy(
+        clipboardEvent({ setData } as unknown as DataTransfer)
+      )
     );
-    act(() => result.current.onPaste(clipboardEvent({ getData } as unknown as DataTransfer)));
+    act(() =>
+      result.current.onCut(
+        clipboardEvent({ setData: cutSetData } as unknown as DataTransfer)
+      )
+    );
+    act(() =>
+      result.current.onPaste(
+        clipboardEvent({ getData } as unknown as DataTransfer)
+      )
+    );
     expect(setData).not.toHaveBeenCalled();
     expect(cutSetData).not.toHaveBeenCalled();
     expect(getData).not.toHaveBeenCalled();
@@ -178,19 +198,29 @@ describe('useEditor', () => {
     act(() => result.current.onSelect({ row: 0, col: 1 }, true));
 
     const setData = vi.fn();
-    act(() => result.current.onCopy(clipboardEvent({ setData } as unknown as DataTransfer)));
+    act(() =>
+      result.current.onCopy(
+        clipboardEvent({ setData } as unknown as DataTransfer)
+      )
+    );
     expect(setData).toHaveBeenCalledWith('text/plain', 'a\tb');
 
     const cutSetData = vi.fn();
     act(() =>
-      result.current.onCut(clipboardEvent({ setData: cutSetData } as unknown as DataTransfer)),
+      result.current.onCut(
+        clipboardEvent({ setData: cutSetData } as unknown as DataTransfer)
+      )
     );
     expect(cutSetData).toHaveBeenCalledWith('text/plain', 'a\tb');
     expect(getWorkbook().sheets[0].grid[0][0]).toBe('');
 
     act(() => result.current.onSelect({ row: 0, col: 0 }));
     const getData = vi.fn(() => 'x,y\nz,w');
-    act(() => result.current.onPaste(clipboardEvent({ getData } as unknown as DataTransfer)));
+    act(() =>
+      result.current.onPaste(
+        clipboardEvent({ getData } as unknown as DataTransfer)
+      )
+    );
     act(() => refresh());
     const grid = getWorkbook().sheets[0].grid;
     expect(grid[0][0]).toBe('x');
@@ -199,16 +229,20 @@ describe('useEditor', () => {
     expect(grid[1][1]).toBe('w');
 
     act(() =>
-      result.current.onPaste(clipboardEvent({ getData: () => '' } as unknown as DataTransfer)),
+      result.current.onPaste(
+        clipboardEvent({ getData: () => '' } as unknown as DataTransfer)
+      )
     );
     act(() =>
-      result.current.onPaste(clipboardEvent({ getData: () => ',' } as unknown as DataTransfer)),
+      result.current.onPaste(
+        clipboardEvent({ getData: () => ',' } as unknown as DataTransfer)
+      )
     );
     act(() => result.current.onSelect({ row: 1, col: 1 }));
     act(() =>
       result.current.onPaste(
-        clipboardEvent({ getData: () => '1,2\n3,4' } as unknown as DataTransfer),
-      ),
+        clipboardEvent({ getData: () => '1,2\n3,4' } as unknown as DataTransfer)
+      )
     );
     act(() => refresh());
     expect(getWorkbook().sheets[0].grid[1][1]).toBe('1');
@@ -233,11 +267,23 @@ describe('useEditor', () => {
 
     act(() => result.current.onSort('asc'));
     act(() => refresh());
-    expect(getWorkbook().sheets[0].grid.map((row) => row[0])).toEqual(['a', 'b', 'c', 'name', '']);
+    expect(getWorkbook().sheets[0].grid.map((row) => row[0])).toEqual([
+      'a',
+      'b',
+      'c',
+      'name',
+      '',
+    ]);
 
     act(() => result.current.onSort('desc'));
     act(() => refresh());
-    expect(getWorkbook().sheets[0].grid.map((row) => row[0])).toEqual(['name', 'c', 'b', 'a', '']);
+    expect(getWorkbook().sheets[0].grid.map((row) => row[0])).toEqual([
+      'name',
+      'c',
+      'b',
+      'a',
+      '',
+    ]);
   });
 
   it('toggles and configures filters', () => {
@@ -307,7 +353,7 @@ describe('useEditor', () => {
     expect(
       getWorkbook()
         .sheets[0].grid.flat()
-        .every((value) => !value.includes('at')),
+        .every((value) => !value.includes('at'))
     ).toBe(true);
 
     act(() => result.current.onCloseFind());
@@ -423,6 +469,51 @@ describe('useEditor', () => {
     expect(getWorkbook().sheets[0].grid).toEqual([['only']]);
   });
 
+  it('moves the active row and column and keeps selection on the moved cell', () => {
+    const { result, getWorkbook, refresh } = renderEditor();
+    act(() => result.current.onImport('h1,h2,h3\na1,b1,c1\na2,b2,c2'));
+    act(() => refresh());
+    act(() => result.current.onSelect({ row: 1, col: 1 }));
+
+    act(() => result.current.onMoveRow('down'));
+    act(() => refresh());
+    expect(getWorkbook().sheets[0].grid.map((row) => row[0])).toEqual([
+      'h1',
+      'a2',
+      'a1',
+    ]);
+    expect(result.current.selection.focus).toEqual({ row: 2, col: 1 });
+
+    act(() => result.current.onMoveColumn('right'));
+    act(() => refresh());
+    expect(getWorkbook().sheets[0].grid[0]).toEqual(['h1', 'h3', 'h2']);
+    expect(result.current.selection.focus).toEqual({ row: 2, col: 2 });
+
+    act(() =>
+      result.current.onGridKeyDown(
+        gridKey('ArrowUp', { altKey: true, shiftKey: true })
+      )
+    );
+    act(() => refresh());
+    expect(getWorkbook().sheets[0].grid.map((row) => row[0])).toEqual([
+      'h1',
+      'a1',
+      'a2',
+    ]);
+    expect(result.current.selection.focus).toEqual({ row: 1, col: 2 });
+  });
+
+  it('does not move rows or columns beyond the grid edges', () => {
+    const { result, getWorkbook, refresh } = renderEditor();
+    const before = getWorkbook().sheets[0].grid;
+    act(() => result.current.onSelect({ row: 0, col: 0 }));
+    act(() => result.current.onMoveRow('up'));
+    act(() => result.current.onMoveColumn('left'));
+    act(() => refresh());
+    expect(getWorkbook().sheets[0].grid).toBe(before);
+    expect(result.current.selection.focus).toEqual({ row: 0, col: 0 });
+  });
+
   it('sets the freeze mode', () => {
     const { result, getWorkbook, refresh } = renderEditor();
     act(() => result.current.onSetFreeze('row'));
@@ -457,8 +548,8 @@ describe('useEditor', () => {
     act(() =>
       result.current.onAutoFill(
         { top: 0, left: 0, bottom: 0, right: 1 },
-        { top: 0, left: 0, bottom: 0, right: 4 },
-      ),
+        { top: 0, left: 0, bottom: 0, right: 4 }
+      )
     );
     act(() => refresh());
     expect(getWorkbook().sheets[0].grid[0]).toEqual(['1', '2', '3', '4', '5']);
@@ -473,8 +564,8 @@ describe('useEditor', () => {
     act(() =>
       result.current.onAutoFill(
         { top: 0, left: 0, bottom: 1, right: 0 },
-        { top: 0, left: 0, bottom: 4, right: 0 },
-      ),
+        { top: 0, left: 0, bottom: 4, right: 0 }
+      )
     );
     act(() => refresh());
     const column = getWorkbook().sheets[0].grid.map((row) => row[0]);
@@ -489,17 +580,23 @@ describe('useEditor', () => {
     act(() =>
       result.current.onAutoFill(
         { top: 0, left: 0, bottom: 0, right: 0 },
-        { top: 0, left: 0, bottom: 0, right: 2 },
-      ),
+        { top: 0, left: 0, bottom: 0, right: 2 }
+      )
     );
     act(() => refresh());
-    expect(getWorkbook().sheets[0].grid[0].slice(0, 3)).toEqual(['x', 'x', 'x']);
+    expect(getWorkbook().sheets[0].grid[0].slice(0, 3)).toEqual([
+      'x',
+      'x',
+      'x',
+    ]);
   });
 
   it('applies a number format and alignment to the selection', () => {
     const { result, getWorkbook, refresh } = renderEditor();
     act(() => result.current.onSelect({ row: 0, col: 0 }));
-    act(() => result.current.onGridKeyDown(gridKey('ArrowRight', { shiftKey: true })));
+    act(() =>
+      result.current.onGridKeyDown(gridKey('ArrowRight', { shiftKey: true }))
+    );
     act(() => result.current.onFormatChange('percent'));
     act(() => result.current.onAlignmentChange('center'));
     act(() => refresh());

@@ -2,29 +2,33 @@
 
 ## `open-csv csv`
 
-| Command       | Description                                                        |
-| ------------- | ------------------------------------------------------------------ |
-| `inspect`     | Show file shape: delimiter, rows, columns, header                   |
-| `head`        | Print the first N rows (default 10)                                 |
-| `stats`       | Per-column statistics: fill, numeric ratio, min/max, distinct count |
-| `query`       | Run SQL over the CSV (loaded into an in-memory SQLite table named after the file stem) |
-| `to-sqlite`   | Import a CSV into a SQLite database (creates the table if needed)   |
+| Command          | Description                                                                            |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| `inspect`        | Show file shape: delimiter, rows, columns, header                                      |
+| `head`           | Print the first N rows (default 10)                                                    |
+| `stats`          | Per-column statistics: fill, numeric ratio, min/max, distinct count                    |
+| `query`          | Run SQL over the CSV (loaded into an in-memory SQLite table named after the file stem) |
+| `to-sqlite`      | Import a CSV into a SQLite database (creates the table if needed)                      |
+| `delete-rows`    | Delete rows: `--rows 2,4-6`; stdout or `-o` output                                     |
+| `delete-columns` | Delete columns: `--columns 2,4-6`; stdout or `-o` output                               |
+| `move-row`       | Move a row: `--from N --to N`; stdout or `-o` output                                   |
+| `move-column`    | Move a column: `--from N --to N`; stdout or `-o` output                                |
 
 ## `open-csv sqlite`
 
-| Command   | Description                                             |
-| --------- | ------------------------------------------------------- |
-| `tables`  | List tables with row counts (`--json` for machines)     |
-| `schema`  | Show the schema (all tables, or one)                    |
-| `query`   | Run a read query and print JSON rows                    |
-| `exec`    | Run arbitrary SQL (DDL/DML); prints affected row count  |
-| `import`  | Import a CSV file as a table                            |
-| `export`  | Export a table (or query result) to CSV                 |
-| `rows`    | Show table rows as JSON (`_tb_rowid` on rowid tables)   |
-| `update`  | Update cells: `--rowid N --set col=value` (repeatable)  |
-| `insert`  | Insert a row: `--set col=value` (repeatable)            |
-| `delete`  | Delete a row by `--rowid`                               |
-| `dbml`    | Generate DBML (dbdiagram.io) schema; `-o file` or stdout |
+| Command  | Description                                              |
+| -------- | -------------------------------------------------------- |
+| `tables` | List tables with row counts (`--json` for machines)      |
+| `schema` | Show the schema (all tables, or one)                     |
+| `query`  | Run a read query and print JSON rows                     |
+| `exec`   | Run arbitrary SQL (DDL/DML); prints affected row count   |
+| `import` | Import a CSV file as a table                             |
+| `export` | Export a table (or query result) to CSV                  |
+| `rows`   | Show table rows as JSON (`_tb_rowid` on rowid tables)    |
+| `update` | Update cells: `--rowid N --set col=value` (repeatable)   |
+| `insert` | Insert a row: `--set col=value` (repeatable)             |
+| `delete` | Delete a row by `--rowid`                                |
+| `dbml`   | Generate DBML (dbdiagram.io) schema; `-o file` or stdout |
 
 `update`/`insert`/`delete` operate on rowid-addressed tables; WITHOUT ROWID
 tables are read-only through these commands. `--set` values are JSON-decoded
@@ -37,6 +41,8 @@ open-csv csv inspect sales.csv
 open-csv csv stats sales.csv --json | jq '.columns[].numeric_ratio'
 open-csv csv query sales.csv --sql "SELECT region, SUM(units) FROM sales GROUP BY region"
 open-csv csv to-sqlite sales.csv sales.db
+open-csv csv delete-rows sales.csv --rows 12,20-24 > slim.csv
+open-csv csv move-column sales.csv --from 4 --to 2 -o reordered.csv
 open-csv sqlite tables sales.db
 open-csv sqlite query sales.db "SELECT * FROM sales LIMIT 5"
 open-csv sqlite export sales.db sales out.csv

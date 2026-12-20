@@ -22,7 +22,12 @@ import {
   FiUpload,
 } from 'react-icons/fi';
 import { NUMBER_FORMAT_OPTIONS } from '@/lib/editors/csv/format';
-import type { Alignment, ExportFormat, FreezeMode, NumberFormat } from '@/lib/editors/csv/types';
+import type {
+  Alignment,
+  ExportFormat,
+  FreezeMode,
+  NumberFormat,
+} from '@/lib/editors/csv/types';
 
 interface ToolbarProps {
   canUndo: boolean;
@@ -37,6 +42,8 @@ interface ToolbarProps {
   onAddColumn: () => void;
   onDeleteRow: () => void;
   onDeleteColumn: () => void;
+  onMoveRow: (direction: 'up' | 'down') => void;
+  onMoveColumn: (direction: 'left' | 'right') => void;
   onSort: (direction: 'asc' | 'desc') => void;
   onToggleFilter: () => void;
   filterActive: boolean;
@@ -69,6 +76,8 @@ const Toolbar: FC<ToolbarProps> = ({
   onAddColumn,
   onDeleteRow,
   onDeleteColumn,
+  onMoveRow,
+  onMoveColumn,
   onSort,
   onToggleFilter,
   filterActive,
@@ -94,26 +103,28 @@ const Toolbar: FC<ToolbarProps> = ({
   };
 
   return (
-    <div className='no-print border-base-300 bg-base-200 flex flex-wrap items-center gap-1 border-b px-2 py-1.5'>
+    <div className="no-print border-base-300 bg-base-200 flex flex-wrap items-center gap-1 border-b px-2 py-1.5">
       <button className={buttonClass} onClick={onUndo} disabled={!canUndo}>
         <FiArrowLeft /> Undo
       </button>
       <button className={buttonClass} onClick={onRedo} disabled={!canRedo}>
         <FiArrowRight /> Redo
       </button>
-      <span className='bg-base-300 mx-1 h-6 w-px' />
+      <span className="bg-base-300 mx-1 h-6 w-px" />
       <button className={buttonClass} onClick={onNew}>
         <FiFilePlus /> New
       </button>
-      <button className={buttonClass} onClick={() => fileInput.current?.click()}>
+      <button
+        className={buttonClass}
+        onClick={() => fileInput.current?.click()}>
         <FiUpload /> Import
       </button>
       <input
         ref={fileInput}
-        aria-label='Import CSV file'
-        accept='.csv,.tsv,text/csv,text/tab-separated-values'
-        className='hidden'
-        type='file'
+        aria-label="Import CSV file"
+        accept=".csv,.tsv,text/csv,text/tab-separated-values"
+        className="hidden"
+        type="file"
         onChange={(event) => {
           void handleFile(event.target.files?.[0]);
           event.target.value = '';
@@ -121,25 +132,27 @@ const Toolbar: FC<ToolbarProps> = ({
       />
       <select
         ref={exportSelect}
-        aria-label='Export as'
-        className='select select-ghost select-sm w-24 font-normal'
+        aria-label="Export as"
+        className="select select-ghost select-sm w-24 font-normal"
         onChange={(event) => {
           const format = event.target.value as ExportFormat;
           if (!format) return;
           onExport(format);
           if (exportSelect.current) exportSelect.current.value = '';
         }}>
-        <option value=''>Export</option>
-        {(['csv', 'tsv', 'json', 'html', 'xml', 'xlsx'] as ExportFormat[]).map((format) => (
-          <option key={format} value={format}>
-            .{format}
-          </option>
-        ))}
+        <option value="">Export</option>
+        {(['csv', 'tsv', 'json', 'html', 'xml', 'xlsx'] as ExportFormat[]).map(
+          (format) => (
+            <option key={format} value={format}>
+              .{format}
+            </option>
+          )
+        )}
       </select>
       <button className={buttonClass} onClick={onPrint}>
         <FiPrinter /> Print
       </button>
-      <span className='bg-base-300 mx-1 h-6 w-px' />
+      <span className="bg-base-300 mx-1 h-6 w-px" />
       <button className={buttonClass} onClick={onAddRow}>
         <FiPlus /> Add row
       </button>
@@ -152,7 +165,31 @@ const Toolbar: FC<ToolbarProps> = ({
       <button className={buttonClass} onClick={onDeleteColumn}>
         <FiTrash2 /> Delete column
       </button>
-      <span className='bg-base-300 mx-1 h-6 w-px' />
+      <button
+        aria-label="Move row up"
+        className={buttonClass}
+        onClick={() => onMoveRow('up')}>
+        <FiArrowUp /> Row ↑
+      </button>
+      <button
+        aria-label="Move row down"
+        className={buttonClass}
+        onClick={() => onMoveRow('down')}>
+        <FiArrowDown /> Row ↓
+      </button>
+      <button
+        aria-label="Move column left"
+        className={buttonClass}
+        onClick={() => onMoveColumn('left')}>
+        <FiArrowLeft /> Col ←
+      </button>
+      <button
+        aria-label="Move column right"
+        className={buttonClass}
+        onClick={() => onMoveColumn('right')}>
+        <FiArrowRight /> Col →
+      </button>
+      <span className="bg-base-300 mx-1 h-6 w-px" />
       <button
         className={buttonClass}
         onClick={() => onSort('asc')}
@@ -170,25 +207,35 @@ const Toolbar: FC<ToolbarProps> = ({
         onClick={onToggleFilter}>
         <FiFilter /> Filter
       </button>
-      <button className={`${buttonClass} ${findOpen ? 'btn-active' : ''}`} onClick={onToggleFind}>
+      <button
+        className={`${buttonClass} ${findOpen ? 'btn-active' : ''}`}
+        onClick={onToggleFind}>
         <FiSearch /> Find
       </button>
-      <button className={buttonClass} disabled={!canComment} onClick={onToggleComment}>
+      <button
+        className={buttonClass}
+        disabled={!canComment}
+        onClick={onToggleComment}>
         <FiMessageSquare /> Comment
       </button>
-      <span className='bg-base-300 mx-1 h-6 w-px' />
+      <span className="bg-base-300 mx-1 h-6 w-px" />
       <select
-        aria-label='Number format'
-        className='select select-ghost select-sm w-28 font-normal'
+        aria-label="Number format"
+        className="select select-ghost select-sm w-28 font-normal"
         value={activeFormat}
-        onChange={(event) => onFormatChange(event.target.value as NumberFormat)}>
+        onChange={(event) =>
+          onFormatChange(event.target.value as NumberFormat)
+        }>
         {NUMBER_FORMAT_OPTIONS.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>
         ))}
       </select>
-      <div aria-label='Alignment' className='flex items-center gap-1' role='group'>
+      <div
+        aria-label="Alignment"
+        className="flex items-center gap-1"
+        role="group">
         {(['left', 'center', 'right'] as Alignment[]).map((alignment) => {
           const Icon =
             alignment === 'left'
@@ -209,20 +256,26 @@ const Toolbar: FC<ToolbarProps> = ({
         })}
       </div>
       <select
-        aria-label='Freeze panes'
-        className='select select-ghost select-sm w-24 font-normal'
+        aria-label="Freeze panes"
+        className="select select-ghost select-sm w-24 font-normal"
         value={freezeMode}
         onChange={(event) => onSetFreeze(event.target.value as FreezeMode)}>
-        <option value='none'>Freeze: none</option>
-        <option value='row'>Freeze top row</option>
-        <option value='col'>Freeze first col</option>
-        <option value='both'>Freeze both</option>
+        <option value="none">Freeze: none</option>
+        <option value="row">Freeze top row</option>
+        <option value="col">Freeze first col</option>
+        <option value="both">Freeze both</option>
       </select>
-      <span className='bg-base-300 mx-1 h-6 w-px' />
-      <button className={buttonClass} onClick={onOpenShortcuts} aria-label='Keyboard shortcuts'>
+      <span className="bg-base-300 mx-1 h-6 w-px" />
+      <button
+        className={buttonClass}
+        onClick={onOpenShortcuts}
+        aria-label="Keyboard shortcuts">
         <FiHelpCircle />
       </button>
-      <Link href='/apps/office/downloads' className={buttonClass} aria-label='Downloads'>
+      <Link
+        href="/apps/office/downloads"
+        className={buttonClass}
+        aria-label="Downloads">
         <FiDownload />
         Downloads
       </Link>

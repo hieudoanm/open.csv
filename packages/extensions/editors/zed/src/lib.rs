@@ -8,6 +8,13 @@
 //!   /open-csv-inspect <file.csv>   shape: delimiter, rows, columns, header
 //!   /open-csv-head <file.csv> [n]  first n rows as CSV text
 //!   /open-csv-stats <file.csv>     per-column fill/numeric/min/max/distinct
+//!   /open-csv-delete-rows <file.csv> <rows> [write]       transformed CSV/in-place write
+//!   /open-csv-delete-columns <file.csv> <columns> [write] transformed CSV/in-place write
+//!   /open-csv-move-row <file.csv> <from> <to> [write]     transformed CSV/in-place write
+//!   /open-csv-move-column <file.csv> <from> <to> [write]   transformed CSV/in-place write
+//!
+//! The optional `write` token delegates to the `open-csv` CLI and rewrites the
+//! file in place; without it the transformed CSV is returned as text.
 //!
 //! SQLite commands (delegated to the `open-csv` CLI on PATH):
 //!   /open-csv-sqlite-tables <file.db>
@@ -56,6 +63,76 @@ impl zed::Extension for OpenCsvExtension {
             "open-csv-inspect" => inspect(&rel, &records, delim),
             "open-csv-head" => head(&records, args.get(1).and_then(|s| s.parse().ok())),
             "open-csv-stats" => stats(&records),
+            "open-csv-delete-rows" => {
+                let ranges = args.get(1).ok_or("missing rows (for example: 2,4-6)")?;
+                if args.get(2).is_some_and(|arg| arg == "write") {
+                    return write_csv_in_place(
+                        &rel,
+                        &["csv", "delete-rows", &abs, "--rows", ranges, "-o", &abs],
+                    );
+                }
+                let rows = parse_ranges(ranges)?;
+                write_output(&delete_rows(&records, &rows)?, delim)
+            }
+            "open-csv-delete-columns" => {
+                let ranges = args.get(1).ok_or("missing columns (for example: 2,4-6)")?;
+                if args.get(2).is_some_and(|arg| arg == "write") {
+                    return write_csv_in_place(
+                        &rel,
+                        &[
+                            "csv",
+                            "delete-columns",
+                            &abs,
+                            "--columns",
+                            ranges,
+                            "-o",
+                            &abs,
+                        ],
+                    );
+                }
+                let columns = parse_ranges(ranges)?;
+                write_output(&delete_columns(&records, &columns)?, delim)
+            }
+            "open-csv-move-row" => {
+                let from_arg = args.get(1).ok_or("missing source row")?;
+                let to_arg = args.get(2).ok_or("missing destination row")?;
+                if args.get(3).is_some_and(|arg| arg == "write") {
+                    return write_csv_in_place(
+                        &rel,
+                        &[
+                            "csv", "move-row", &abs, "--from", from_arg, "--to", to_arg, "-o", &abs,
+                        ],
+                    );
+                }
+                let from = position(args.get(1), "missing source row")?;
+                let to = position(args.get(2), "missing destination row")?;
+                let rows = move_row(&records, from, to)?;
+                write_output(&rows, delim)
+            }
+            "open-csv-move-column" => {
+                let from_arg = args.get(1).ok_or("missing source column")?;
+                let to_arg = args.get(2).ok_or("missing destination column")?;
+                if args.get(3).is_some_and(|arg| arg == "write") {
+                    return write_csv_in_place(
+                        &rel,
+                        &[
+                            "csv",
+                            "move-column",
+                            &abs,
+                            "--from",
+                            from_arg,
+                            "--to",
+                            to_arg,
+                            "-o",
+                            &abs,
+                        ],
+                    );
+                }
+                let from = position(args.get(1), "missing source column")?;
+                let to = position(args.get(2), "missing destination column")?;
+                let rows = move_column(&records, from, to)?;
+                write_output(&rows, delim)
+            }
             other => Err(format!("unknown command: {other}")),
         }
     }
@@ -132,8 +209,13 @@ fn sqlite_command(
                 args.get(4).ok_or("missing value")?,
             );
             vec![
-                "sqlite".into(), "update".into(), db, table.clone(),
-                "--rowid".into(), rowid.clone(), "--set".into(),
+                "sqlite".into(),
+                "update".into(),
+                db,
+                table.clone(),
+                "--rowid".into(),
+                rowid.clone(),
+                "--set".into(),
                 format!("{col}={value}"),
             ]
         }
@@ -152,8 +234,12 @@ fn sqlite_command(
                 args.get(2).ok_or("missing rowid")?,
             );
             vec![
-                "sqlite".into(), "delete".into(), db, table.clone(),
-                "--rowid".into(), rowid.clone(),
+                "sqlite".into(),
+                "delete".into(),
+                db,
+                table.clone(),
+                "--rowid".into(),
+                rowid.clone(),
             ]
         }
         other => return Err(format!("unknown command: {other}")),
@@ -210,6 +296,129 @@ fn looks_like_header(rec: &StringRecord) -> bool {
         && rec
             .iter()
             .all(|c| c.trim().parse::<f64>().is_err() && !c.trim().is_empty())
+}
+
+fn write_csv_in_place(rel: &str, args: &[&str]) -> zed::Result<zed::SlashCommandOutput> {
+    run_cli(args)?;
+    Ok(text_output(format!(
+        "updated {rel} in place with `open-csv {}`",
+        args[..2].join(" ")
+    )))
+}
+
+fn parse_ranges(input: &str) -> zed::Result<std::collections::BTreeSet<usize>> {
+    let mut indexes = std::collections::BTreeSet::new();
+    for part in input.split(',') {
+        let part = part.trim();
+        if part.is_empty() {
+            return Err("empty row/column position".into());
+        }
+        let (start, end) = if let Some((start, end)) = part.split_once('-') {
+            (start.trim(), end.trim())
+        } else {
+            (part, part)
+        };
+        let start = start
+            .parse::<usize>()
+            .map_err(|_| format!("invalid position range: {part}"))?;
+        let end = end
+            .parse::<usize>()
+            .map_err(|_| format!("invalid position range: {part}"))?;
+        if start == 0 || end == 0 {
+            return Err("positions are 1-based; use 1 or greater".into());
+        }
+        if start > end {
+            return Err(format!("invalid descending position range: {part}"));
+        }
+        indexes.extend((start - 1)..end);
+    }
+    Ok(indexes)
+}
+
+fn position(value: Option<&String>, missing: &str) -> zed::Result<usize> {
+    value
+        .ok_or_else(|| missing.to_string())?
+        .parse::<usize>()
+        .ok()
+        .and_then(|n| n.checked_sub(1))
+        .ok_or_else(|| "positions are 1-based; use 1 or greater".into())
+}
+
+fn delete_rows(
+    records: &[StringRecord],
+    rows: &std::collections::BTreeSet<usize>,
+) -> zed::Result<Vec<StringRecord>> {
+    if rows.iter().any(|&row| row >= records.len()) {
+        return Err(format!("row position out of range 1..={}", records.len()));
+    }
+    Ok(records
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| !rows.contains(index))
+        .map(|(_, record)| record.clone())
+        .collect())
+}
+
+fn delete_columns(
+    records: &[StringRecord],
+    columns: &std::collections::BTreeSet<usize>,
+) -> zed::Result<Vec<StringRecord>> {
+    let width = records.iter().map(StringRecord::len).max().unwrap_or(0);
+    if columns.iter().any(|&column| column >= width) {
+        return Err(format!("column position out of range 1..={width}"));
+    }
+    Ok(records
+        .iter()
+        .map(|record| {
+            StringRecord::from(
+                record
+                    .iter()
+                    .enumerate()
+                    .filter(|(index, _)| !columns.contains(index))
+                    .map(|(_, value)| value.to_string())
+                    .collect::<Vec<_>>(),
+            )
+        })
+        .collect())
+}
+
+fn move_row(records: &[StringRecord], from: usize, to: usize) -> zed::Result<Vec<StringRecord>> {
+    if from >= records.len() || to >= records.len() {
+        return Err(format!("row position out of range 1..={}", records.len()));
+    }
+    let mut rows = records.to_vec();
+    let row = rows.remove(from);
+    rows.insert(to, row);
+    Ok(rows)
+}
+
+fn move_column(records: &[StringRecord], from: usize, to: usize) -> zed::Result<Vec<StringRecord>> {
+    let width = records.iter().map(StringRecord::len).max().unwrap_or(0);
+    if from >= width || to >= width {
+        return Err(format!("column position out of range 1..={width}"));
+    }
+    Ok(records
+        .iter()
+        .map(|record| {
+            let mut fields = record.iter().map(str::to_string).collect::<Vec<_>>();
+            fields.resize(width, String::new());
+            let value = fields.remove(from);
+            fields.insert(to, value);
+            StringRecord::from(fields)
+        })
+        .collect())
+}
+
+fn write_output(records: &[StringRecord], delim: u8) -> zed::Result<zed::SlashCommandOutput> {
+    let mut writer = csv::WriterBuilder::new()
+        .delimiter(delim)
+        .flexible(true)
+        .from_writer(Vec::new());
+    for record in records {
+        writer.write_record(record).map_err(|e| e.to_string())?;
+    }
+    let bytes = writer.into_inner().map_err(|e| e.to_string())?;
+    Ok(text_output(String::from_utf8_lossy(&bytes).into_owned()))
 }
 
 fn inspect(rel: &str, records: &[StringRecord], delim: u8) -> zed::Result<zed::SlashCommandOutput> {

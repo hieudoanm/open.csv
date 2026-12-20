@@ -15,6 +15,22 @@ object OpenCsvCli {
     fun toSqliteArgs(file: String, db: String): List<String> =
         listOf("csv", "to-sqlite", file, db)
 
+    /** `open-csv csv delete-rows <file> --rows <rows> -o <out>` */
+    fun deleteRowsArgs(file: String, rows: String, out: String): List<String> =
+        listOf("csv", "delete-rows", file, "--rows", rows, "-o", out)
+
+    /** `open-csv csv delete-columns <file> --columns <columns> -o <out>` */
+    fun deleteColumnsArgs(file: String, columns: String, out: String): List<String> =
+        listOf("csv", "delete-columns", file, "--columns", columns, "-o", out)
+
+    /** `open-csv csv move-row <file> --from <from> --to <to> -o <out>` */
+    fun moveRowArgs(file: String, from: String, to: String, out: String): List<String> =
+        listOf("csv", "move-row", file, "--from", from, "--to", to, "-o", out)
+
+    /** `open-csv csv move-column <file> --from <from> --to <to> -o <out>` */
+    fun moveColumnArgs(file: String, from: String, to: String, out: String): List<String> =
+        listOf("csv", "move-column", file, "--from", from, "--to", to, "-o", out)
+
     /** `open-csv sqlite tables <db>` */
     fun tablesArgs(db: String): List<String> = listOf("sqlite", "tables", db)
 

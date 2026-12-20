@@ -16,6 +16,8 @@ describe('Toolbar', () => {
     onAddColumn: vi.fn(),
     onDeleteRow: vi.fn(),
     onDeleteColumn: vi.fn(),
+    onMoveRow: vi.fn(),
+    onMoveColumn: vi.fn(),
     onSort: vi.fn(),
     onToggleFilter: vi.fn(),
     filterActive: false,
@@ -69,8 +71,20 @@ describe('Toolbar', () => {
     expect(baseProps.onDeleteColumn).toHaveBeenCalledTimes(1);
   });
 
+  it('moves rows and columns', () => {
+    render(<Toolbar {...baseProps} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Move row up' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move row down' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move column left' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move column right' }));
+    expect(baseProps.onMoveRow).toHaveBeenNthCalledWith(1, 'up');
+    expect(baseProps.onMoveRow).toHaveBeenNthCalledWith(2, 'down');
+    expect(baseProps.onMoveColumn).toHaveBeenNthCalledWith(1, 'left');
+    expect(baseProps.onMoveColumn).toHaveBeenNthCalledWith(2, 'right');
+  });
+
   it('sorts by the active column in both directions', () => {
-    render(<Toolbar {...baseProps} activeCellLabel='B3' />);
+    render(<Toolbar {...baseProps} activeCellLabel="B3" />);
     fireEvent.click(screen.getByRole('button', { name: /a→z/i }));
     fireEvent.click(screen.getByRole('button', { name: /z→a/i }));
     expect(baseProps.onSort).toHaveBeenNthCalledWith(1, 'asc');
@@ -86,11 +100,19 @@ describe('Toolbar', () => {
   });
 
   it('marks active toggles as active', () => {
-    const { rerender } = render(<Toolbar {...baseProps} filterActive findOpen />);
-    expect(screen.getByRole('button', { name: /filter/i })).toHaveClass('btn-active');
-    expect(screen.getByRole('button', { name: /find/i })).toHaveClass('btn-active');
+    const { rerender } = render(
+      <Toolbar {...baseProps} filterActive findOpen />
+    );
+    expect(screen.getByRole('button', { name: /filter/i })).toHaveClass(
+      'btn-active'
+    );
+    expect(screen.getByRole('button', { name: /find/i })).toHaveClass(
+      'btn-active'
+    );
     rerender(<Toolbar {...baseProps} />);
-    expect(screen.getByRole('button', { name: /filter/i })).not.toHaveClass('btn-active');
+    expect(screen.getByRole('button', { name: /filter/i })).not.toHaveClass(
+      'btn-active'
+    );
   });
 
   it('disables the comment button when the active cell is not editable', () => {
@@ -131,7 +153,7 @@ describe('Toolbar', () => {
   });
 
   it('reflects the active number format', () => {
-    render(<Toolbar {...baseProps} activeFormat='percent' />);
+    render(<Toolbar {...baseProps} activeFormat="percent" />);
     expect(screen.getByLabelText('Number format')).toHaveValue('percent');
   });
 
@@ -142,19 +164,19 @@ describe('Toolbar', () => {
   });
 
   it('marks the active alignment button as pressed', () => {
-    render(<Toolbar {...baseProps} activeAlignment='right' />);
+    render(<Toolbar {...baseProps} activeAlignment="right" />);
     expect(screen.getByRole('button', { name: 'Align right' })).toHaveAttribute(
       'aria-pressed',
-      'true',
+      'true'
     );
     expect(screen.getByRole('button', { name: 'Align left' })).toHaveAttribute(
       'aria-pressed',
-      'false',
+      'false'
     );
   });
 
   it('reflects the current freeze mode', () => {
-    render(<Toolbar {...baseProps} freezeMode='row' />);
+    render(<Toolbar {...baseProps} freezeMode="row" />);
     expect(screen.getByLabelText('Freeze panes')).toHaveValue('row');
   });
 

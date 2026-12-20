@@ -31,6 +31,26 @@ class OpenCsvCliTest {
     }
 
     @Test
+    fun `csv transformation args build command lines`() {
+        assertEquals(
+            listOf("csv", "delete-rows", "data.csv", "--rows", "2,4-6", "-o", "out.csv"),
+            OpenCsvCli.deleteRowsArgs("data.csv", "2,4-6", "out.csv"),
+        )
+        assertEquals(
+            listOf("csv", "delete-columns", "data.csv", "--columns", "1,3", "-o", "out.csv"),
+            OpenCsvCli.deleteColumnsArgs("data.csv", "1,3", "out.csv"),
+        )
+        assertEquals(
+            listOf("csv", "move-row", "data.csv", "--from", "3", "--to", "1", "-o", "out.csv"),
+            OpenCsvCli.moveRowArgs("data.csv", "3", "1", "out.csv"),
+        )
+        assertEquals(
+            listOf("csv", "move-column", "data.csv", "--from", "4", "--to", "2", "-o", "out.csv"),
+            OpenCsvCli.moveColumnArgs("data.csv", "4", "2", "out.csv"),
+        )
+    }
+
+    @Test
     fun `tablesArgs builds the sqlite tables command line`() {
         assertEquals(
             listOf("sqlite", "tables", "app.db"),

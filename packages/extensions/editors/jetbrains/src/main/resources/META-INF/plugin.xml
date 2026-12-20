@@ -35,6 +35,14 @@
                     text="Inspect CSV" description="Show CSV/TSV shape: delimiter, rows, columns, header"/>
             <action id="opencsv.CsvStats" class="com.opencsv.idea.actions.CsvStatsAction"
                     text="CSV Column Stats" description="Per-column statistics for the selected CSV/TSV"/>
+            <action id="opencsv.DeleteCsvRows" class="com.opencsv.idea.actions.DeleteCsvRowsAction"
+                    text="Delete CSV Rows" description="Delete rows from the selected CSV/TSV file"/>
+            <action id="opencsv.DeleteCsvColumns" class="com.opencsv.idea.actions.DeleteCsvColumnsAction"
+                    text="Delete CSV Columns" description="Delete columns from the selected CSV/TSV file"/>
+            <action id="opencsv.MoveCsvRow" class="com.opencsv.idea.actions.MoveCsvRowAction"
+                    text="Move CSV Row" description="Move a row in the selected CSV/TSV file"/>
+            <action id="opencsv.MoveCsvColumn" class="com.opencsv.idea.actions.MoveCsvColumnAction"
+                    text="Move CSV Column" description="Move a column in the selected CSV/TSV file"/>
             <action id="opencsv.CsvToSqlite" class="com.opencsv.idea.actions.CsvToSqliteAction"
                     text="Import CSV into SQLite" description="Import the selected CSV/TSV into a SQLite database"/>
             <separator/>

@@ -60,6 +60,49 @@ fn stats_counts_numeric_columns() {
 }
 
 #[test]
+fn csv_row_and_column_delete_and_move() {
+    let path = write_tmp("transform.csv", "h1,h2,h3\na1,b1,c1\na2,b2,c2\na3,b3,c3\n");
+    let records = core_csv::read_records(&path, None).unwrap();
+
+    let rows = [1usize].into_iter().collect();
+    let deleted_rows = core_csv::delete_rows(&records, &rows).unwrap();
+    assert_eq!(deleted_rows.len(), 3);
+    assert_eq!(deleted_rows[1].get(0), Some("a2"));
+
+    let columns = [1usize].into_iter().collect();
+    let deleted_columns = core_csv::delete_columns(&records, &columns).unwrap();
+    assert_eq!(
+        deleted_columns[0].iter().collect::<Vec<_>>(),
+        vec!["h1", "h3"]
+    );
+
+    let moved_row = core_csv::move_row(&records, 3, 1).unwrap();
+    assert_eq!(moved_row[1].get(0), Some("a3"));
+    assert_eq!(moved_row[3].get(0), Some("a2"));
+
+    let moved_column = core_csv::move_column(&records, 2, 0).unwrap();
+    assert_eq!(
+        moved_column[0].iter().collect::<Vec<_>>(),
+        vec!["h3", "h1", "h2"]
+    );
+    assert!(core_csv::move_row(&records, 4, 0).is_err());
+    assert!(core_csv::move_column(&records, 0, 3).is_err());
+    assert!(core_csv::delete_rows(&records, &[4usize].into_iter().collect()).is_err());
+    assert!(core_csv::delete_columns(&records, &[3usize].into_iter().collect()).is_err());
+}
+
+#[test]
+fn csv_write_preserves_delimiter_and_records() {
+    let records = vec![
+        csv::StringRecord::from(vec!["a", "b"]),
+        csv::StringRecord::from(vec!["1", "2"]),
+    ];
+    let mut out = Vec::new();
+    core_csv::write_records(&mut out, &records, b'\t').unwrap();
+    assert_eq!(String::from_utf8(out).unwrap(), "a\tb\n1\t2\n");
+}
+
+#[test]
 fn sqlite_roundtrip_import_export() {
     let csv_path = write_tmp("rt.csv", "id,name\n1,alice\n2,bob\n");
     let db_path = std::env::temp_dir()

@@ -37,6 +37,63 @@ pub enum CsvCommand {
         #[arg(long)]
         json: bool,
     },
+    /// Delete one or more rows. Positions are 1-based line numbers and accept
+    /// comma-separated values/ranges such as `2,4-6`.
+    DeleteRows {
+        file: PathBuf,
+        /// Rows to delete (1-based, including any header row).
+        #[arg(long)]
+        rows: String,
+        /// Write to a file instead of stdout.
+        #[arg(short = 'o', long)]
+        output: Option<PathBuf>,
+        #[command(flatten)]
+        delim: DelimiterArg,
+    },
+    /// Delete one or more columns. Positions are 1-based and accept
+    /// comma-separated values/ranges such as `2,4-6`.
+    DeleteColumns {
+        file: PathBuf,
+        /// Columns to delete (1-based).
+        #[arg(long)]
+        columns: String,
+        /// Write to a file instead of stdout.
+        #[arg(short = 'o', long)]
+        output: Option<PathBuf>,
+        #[command(flatten)]
+        delim: DelimiterArg,
+    },
+    /// Move one row to another position. Positions are 1-based line numbers,
+    /// including any header row.
+    MoveRow {
+        file: PathBuf,
+        /// Row to move (1-based).
+        #[arg(long)]
+        from: usize,
+        /// Destination row position (1-based).
+        #[arg(long)]
+        to: usize,
+        /// Write to a file instead of stdout.
+        #[arg(short = 'o', long)]
+        output: Option<PathBuf>,
+        #[command(flatten)]
+        delim: DelimiterArg,
+    },
+    /// Move one column to another position (1-based positions).
+    MoveColumn {
+        file: PathBuf,
+        /// Column to move (1-based).
+        #[arg(long)]
+        from: usize,
+        /// Destination column position (1-based).
+        #[arg(long)]
+        to: usize,
+        /// Write to a file instead of stdout.
+        #[arg(short = 'o', long)]
+        output: Option<PathBuf>,
+        #[command(flatten)]
+        delim: DelimiterArg,
+    },
     /// Run a SQL query over the CSV (loaded into an in-memory SQLite table
     /// named after the file stem).
     Query {
@@ -130,6 +187,52 @@ pub fn run(command: CsvCommand) -> Result<()> {
                 }
             }
         }
+        CsvCommand::DeleteRows {
+            file,
+            rows,
+            output,
+            delim,
+        } => {
+            let rows = parse_ranges(&rows)?;
+            transform_file(&file, delim.byte(), output, |records| {
+                core_csv::delete_rows(&records, &rows)
+            })?;
+        }
+        CsvCommand::DeleteColumns {
+            file,
+            columns,
+            output,
+            delim,
+        } => {
+            let columns = parse_ranges(&columns)?;
+            transform_file(&file, delim.byte(), output, |records| {
+                core_csv::delete_columns(&records, &columns)
+            })?;
+        }
+        CsvCommand::MoveRow {
+            file,
+            from,
+            to,
+            output,
+            delim,
+        } => {
+            let (from, to) = (one_based(from)?, one_based(to)?);
+            transform_file(&file, delim.byte(), output, |records| {
+                core_csv::move_row(&records, from, to)
+            })?;
+        }
+        CsvCommand::MoveColumn {
+            file,
+            from,
+            to,
+            output,
+            delim,
+        } => {
+            let (from, to) = (one_based(from)?, one_based(to)?);
+            transform_file(&file, delim.byte(), output, |records| {
+                core_csv::move_column(&records, from, to)
+            })?;
+        }
         CsvCommand::Query {
             file,
             sql,
@@ -165,6 +268,65 @@ pub fn run(command: CsvCommand) -> Result<()> {
                 .map(|t| t.rows);
             eprintln!("imported {} -> {} rows", file.display(), n.unwrap_or(0));
         }
+    }
+    Ok(())
+}
+
+fn one_based(index: usize) -> Result<usize> {
+    index
+        .checked_sub(1)
+        .ok_or_else(|| "positions are 1-based; use 1 or greater".into())
+}
+
+fn parse_ranges(input: &str) -> Result<std::collections::BTreeSet<usize>> {
+    let mut indexes = std::collections::BTreeSet::new();
+    for part in input.split(',') {
+        let part = part.trim();
+        if part.is_empty() {
+            return Err("empty row/column position".into());
+        }
+        let (start, end) = if let Some((start, end)) = part.split_once('-') {
+            (start.trim(), end.trim())
+        } else {
+            (part, part)
+        };
+        let start = start
+            .parse::<usize>()
+            .map_err(|_| format!("invalid position range: {part}"))?;
+        let end = end
+            .parse::<usize>()
+            .map_err(|_| format!("invalid position range: {part}"))?;
+        if start == 0 || end == 0 {
+            return Err("positions are 1-based; use 1 or greater".into());
+        }
+        if start > end {
+            return Err(format!("invalid descending position range: {part}").into());
+        }
+        indexes.extend((start - 1)..end);
+    }
+    if indexes.is_empty() {
+        return Err("at least one row/column position is required".into());
+    }
+    Ok(indexes)
+}
+
+fn transform_file(
+    file: &std::path::Path,
+    delimiter_override: Option<u8>,
+    output: Option<PathBuf>,
+    transform: impl FnOnce(
+        Vec<csv::StringRecord>,
+    ) -> std::result::Result<Vec<csv::StringRecord>, core_csv::CsvError>,
+) -> Result<()> {
+    let file = must_exist(file, "csv")?;
+    let delimiter = delimiter_override.unwrap_or_else(|| core_csv::delimiter_of(&file));
+    let records = core_csv::read_records(&file, Some(delimiter))?;
+    let records = transform(records)?;
+    if let Some(output) = output {
+        let out = std::fs::File::create(&output)?;
+        core_csv::write_records(out, &records, delimiter)?;
+    } else {
+        core_csv::write_records(std::io::stdout(), &records, delimiter)?;
     }
     Ok(())
 }
@@ -207,4 +369,23 @@ fn load_csv_into(
         db.insert_record(table, rec)?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_ranges;
+
+    #[test]
+    fn parse_ranges_accepts_single_values_and_ranges() {
+        let parsed = parse_ranges("1,3-5, 8").unwrap();
+        assert_eq!(parsed.into_iter().collect::<Vec<_>>(), vec![0, 2, 3, 4, 7]);
+    }
+
+    #[test]
+    fn parse_ranges_rejects_zero_descending_and_invalid_input() {
+        assert!(parse_ranges("0").is_err());
+        assert!(parse_ranges("4-2").is_err());
+        assert!(parse_ranges("x").is_err());
+        assert!(parse_ranges("").is_err());
+    }
 }

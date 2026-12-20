@@ -194,6 +194,26 @@
         "category": "OpenCSV"
       },
       {
+        "command": "opencsv.deleteCsvRows",
+        "title": "Delete CSV Rows…",
+        "category": "OpenCSV"
+      },
+      {
+        "command": "opencsv.deleteCsvColumns",
+        "title": "Delete CSV Columns…",
+        "category": "OpenCSV"
+      },
+      {
+        "command": "opencsv.moveCsvRow",
+        "title": "Move CSV Row…",
+        "category": "OpenCSV"
+      },
+      {
+        "command": "opencsv.moveCsvColumn",
+        "title": "Move CSV Column…",
+        "category": "OpenCSV"
+      },
+      {
         "command": "opencsv.toggleRainbow",
         "title": "Toggle Rainbow Columns",
         "category": "OpenCSV"

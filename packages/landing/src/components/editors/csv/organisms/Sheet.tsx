@@ -16,13 +16,18 @@ import { applyNumberFormats } from '@/lib/editors/csv/format';
 import { getActiveSheet } from '@/lib/editors/csv/workbook';
 
 export const Sheet: FC = () => {
-  const { workbook, setWorkbook, undo, redo, canUndo, canRedo, reset } = useCsvState();
+  const { workbook, setWorkbook, undo, redo, canUndo, canRedo, reset } =
+    useCsvState();
   const { containerRef, ...editor } = useEditor(workbook, setWorkbook, reset);
 
   const activeSheet = getActiveSheet(workbook);
   const displayGrid = useMemo(
-    () => applyNumberFormats(computeDisplayGrid(activeSheet.grid), activeSheet.formats),
-    [activeSheet.grid, activeSheet.formats],
+    () =>
+      applyNumberFormats(
+        computeDisplayGrid(activeSheet.grid),
+        activeSheet.formats
+      ),
+    [activeSheet.grid, activeSheet.formats]
   );
   const freezeMode =
     activeSheet.frozenRows > 0 && activeSheet.frozenCols > 0
@@ -34,7 +39,7 @@ export const Sheet: FC = () => {
           : 'none';
 
   return (
-    <div className='flex h-screen flex-col print:h-auto print:overflow-visible'>
+    <div className="flex h-screen flex-col print:h-auto print:overflow-visible">
       <Toolbar
         canUndo={canUndo}
         canRedo={canRedo}
@@ -48,6 +53,8 @@ export const Sheet: FC = () => {
         onAddColumn={editor.onAddColumn}
         onDeleteRow={editor.onDeleteRow}
         onDeleteColumn={editor.onDeleteColumn}
+        onMoveRow={editor.onMoveRow}
+        onMoveColumn={editor.onMoveColumn}
         onSort={editor.onSort}
         onToggleFilter={editor.onToggleFilter}
         filterActive={editor.filter !== null}
@@ -69,7 +76,10 @@ export const Sheet: FC = () => {
           text={editor.findText}
           replaceText={editor.replaceText}
           matchCount={editor.findResults.length}
-          current={Math.min(editor.findCurrent, Math.max(editor.findResults.length - 1, 0))}
+          current={Math.min(
+            editor.findCurrent,
+            Math.max(editor.findResults.length - 1, 0)
+          )}
           onTextChange={editor.onFindTextChange}
           onReplaceTextChange={editor.onReplaceTextChange}
           onPrev={editor.onFindPrev}
@@ -91,9 +101,9 @@ export const Sheet: FC = () => {
       )}
       <div
         ref={containerRef}
-        aria-label='CSV spreadsheet'
-        className='min-h-0 flex-1 outline-none print:h-auto print:overflow-visible'
-        role='application'
+        aria-label="CSV spreadsheet"
+        className="min-h-0 flex-1 outline-none print:h-auto print:overflow-visible"
+        role="application"
         tabIndex={-1}
         onKeyDown={editor.onGridKeyDown}
         onCopy={editor.onCopy}
@@ -109,7 +119,9 @@ export const Sheet: FC = () => {
           findResults={editor.findResults}
           currentMatch={
             editor.findResults.length > 0
-              ? editor.findResults[Math.min(editor.findCurrent, editor.findResults.length - 1)]
+              ? editor.findResults[
+                  Math.min(editor.findCurrent, editor.findResults.length - 1)
+                ]
               : null
           }
           commentDraft={editor.commentDraft}
@@ -150,7 +162,10 @@ export const Sheet: FC = () => {
           onClose={editor.onCloseComment}
         />
       )}
-      <ShortcutsModal open={editor.shortcutsOpen} onClose={editor.onToggleShortcuts} />
+      <ShortcutsModal
+        open={editor.shortcutsOpen}
+        onClose={editor.onToggleShortcuts}
+      />
     </div>
   );
 };

@@ -10,6 +10,10 @@
 - `query` — SQL over the CSV through in-memory SQLite (the file becomes a
   table named after its stem).
 - `to-sqlite` — bulk import into a `.db` file.
+- `delete-rows` / `delete-columns` — remove 1-based rows/columns, including
+  comma-separated ranges such as `2,4-6`.
+- `move-row` / `move-column` — reorder one row or column by 1-based source
+  and destination positions. Transformations write to stdout or `-o`.
 
 ## SQLite toolkit
 
@@ -21,10 +25,12 @@
 
 ## Editor surfaces
 
-- **VS Code** — rainbow column highlights, CSV inspect/stats, `open-csv`
-  CLI commands.
+- **VS Code** — rainbow column highlights, CSV inspect/stats, an editable
+  CSV grid with row/column add/delete/move, and `open-csv` CLI commands.
 - **Zed** — Rust `cdylib` → `wasm32-wasip2`; `/open-csv-*` slash
-  commands with in-process CSV parsing.
-- **JetBrains** — Kotlin plugin; Tools-menu actions shell out to the CLI.
+  commands with in-process CSV parsing and row/column transformations.
+- **JetBrains** — Kotlin plugin; Tools-menu CSV row/column actions shell out
+  to the CLI.
 - **Browser** — `/editors/lite` single-grid CSV/TSV editor and
-  `/editors/full` multi-sheet workbook, ported from omni; all client-side.
+  `/editors/full` multi-sheet workbook with row/column add/delete/move,
+  ported from omni; all client-side.
