@@ -119,6 +119,40 @@ pub enum CsvCommand {
         #[command(flatten)]
         delim: DelimiterArg,
     },
+    /// Convert the CSV to XML: one element per cell named by the header row
+    /// (`field1`, `field2`… when there is none).
+    ToXml {
+        file: PathBuf,
+        /// Write to a file instead of stdout.
+        #[arg(short = 'o', long)]
+        output: Option<PathBuf>,
+        /// Root element name (default: file stem).
+        #[arg(long)]
+        root: Option<String>,
+        /// Row element name (default: "row").
+        #[arg(long)]
+        row: Option<String>,
+        /// Treat the first row as data even when it looks like a header.
+        #[arg(long)]
+        no_header: bool,
+        #[command(flatten)]
+        delim: DelimiterArg,
+    },
+    /// Convert the CSV to a paginated PDF table (A4, monospace columns).
+    ToPdf {
+        file: PathBuf,
+        /// Write to a file instead of stdout.
+        #[arg(short = 'o', long)]
+        output: Option<PathBuf>,
+        /// Document title and page heading (default: file stem).
+        #[arg(long)]
+        title: Option<String>,
+        /// Treat the first row as data even when it looks like a header.
+        #[arg(long)]
+        no_header: bool,
+        #[command(flatten)]
+        delim: DelimiterArg,
+    },
 }
 
 pub fn run(command: CsvCommand) -> Result<()> {
@@ -267,6 +301,57 @@ pub fn run(command: CsvCommand) -> Result<()> {
                 .find(|t| t.name == table)
                 .map(|t| t.rows);
             eprintln!("imported {} -> {} rows", file.display(), n.unwrap_or(0));
+        }
+        CsvCommand::ToXml {
+            file,
+            output,
+            root,
+            row,
+            no_header,
+            delim,
+        } => {
+            let file = must_exist(&file, "csv")?;
+            let info = core_csv::inspect(&file, delim.byte())?;
+            let records = core_csv::read_records(&file, delim.byte())?;
+            let has_header = info.has_header && !no_header;
+            let data = if has_header {
+                &records[1..]
+            } else {
+                &records[..]
+            };
+            let root = root.unwrap_or_else(|| table_name_for(&file));
+            let row = row.unwrap_or_else(|| "row".to_string());
+            let xml = open_csv_core::to_xml(data, &root, &row, &info.headers, info.columns);
+            if let Some(output) = output {
+                std::fs::write(&output, xml)?;
+            } else {
+                print!("{xml}");
+            }
+        }
+        CsvCommand::ToPdf {
+            file,
+            output,
+            title,
+            no_header,
+            delim,
+        } => {
+            use std::io::Write as _;
+            let file = must_exist(&file, "csv")?;
+            let info = core_csv::inspect(&file, delim.byte())?;
+            let records = core_csv::read_records(&file, delim.byte())?;
+            let has_header = info.has_header && !no_header;
+            let data = if has_header {
+                &records[1..]
+            } else {
+                &records[..]
+            };
+            let title = title.unwrap_or_else(|| table_name_for(&file));
+            let pdf = open_csv_core::to_pdf(data, &info.headers, info.columns, &title);
+            if let Some(output) = output {
+                std::fs::write(&output, pdf)?;
+            } else {
+                std::io::stdout().write_all(&pdf)?;
+            }
         }
     }
     Ok(())

@@ -49,6 +49,8 @@ open-csv csv head <file> [-n N] # first N rows
 open-csv csv stats <file>       # per-column fill/numeric/min/max/distinct
 open-csv csv query <file> --sql "…"   # SQL over the CSV (in-memory SQLite)
 open-csv csv to-sqlite <file> <db>    # import CSV → SQLite
+open-csv csv to-xml <file> [-o out.xml] [--root NAME] [--row NAME]
+open-csv csv to-pdf <file> [-o out.pdf] [--title NAME]
 open-csv csv delete-rows <file> --rows 2,4-6 [-o out.csv]
 open-csv csv delete-columns <file> --columns 2,4-6 [-o out.csv]
 open-csv csv move-row <file> --from N --to N [-o out.csv]

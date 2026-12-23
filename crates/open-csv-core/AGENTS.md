@@ -4,7 +4,9 @@ Library crate: CSV sniffing/stats + SQLite helpers + DBML generation. No
 I/O beyond file reads/writes it is asked to do; no CLI formatting.
 
 Modules: `csv` (dialect sniffing, stats), `sqlite` (`SqliteDb` — queries,
-introspection, rowid-addressed row ops), `dbml` (DBML schema output).
+introspection, rowid-addressed row ops), `dbml` (DBML schema output),
+`xml` (CSV records → escaped/sanitized XML), `pdf` (records → paginated
+PDF table via printpdf base-14 fonts).
 
 ## Conventions
 

@@ -207,3 +207,52 @@ fn quote_ident_escapes() {
         "\"a\"\"b\""
     );
 }
+
+#[test]
+fn xml_element_names_are_sanitized_and_deduplicated() {
+    use open_csv_core::xml::element_name;
+    assert_eq!(element_name("name", "field1"), "name");
+    assert_eq!(element_name("1st col", "field1"), "_1st_col");
+    assert_eq!(element_name("a<b>&c", "field1"), "a_b__c");
+    assert_eq!(element_name("", "field3"), "field3");
+    assert_eq!(element_name("xml-stylesheet", "f"), "_xml-stylesheet");
+    assert_eq!(element_name("  trim  ", "f"), "trim");
+}
+
+#[test]
+fn csv_to_xml_renders_rows_with_header_names() {
+    let path = write_tmp("people.csv", "name,age\nAlice,30\nBob,25\n");
+    let info = core_csv::inspect(&path, None).unwrap();
+    let records = core_csv::read_records(&path, None).unwrap();
+    let data = &records[1..];
+    let xml = open_csv_core::to_xml(data, "people", "person", &info.headers, info.columns);
+    assert!(xml.starts_with("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<people>\n"));
+    assert!(xml.contains("  <person>\n    <name>Alice</name>\n    <age>30</age>\n  </person>"));
+    assert!(xml.contains("<name>Bob</name>"));
+    assert!(xml.trim_end().ends_with("</people>"));
+}
+
+#[test]
+fn csv_to_xml_escapes_cells_and_handles_short_rows() {
+    let records = vec![
+        csv::StringRecord::from(vec!["a&b", "<tag>", "say \"hi\""]),
+        csv::StringRecord::from(vec!["only-one"]),
+    ];
+    let headers = vec!["x&y".to_string(), "desc".to_string(), "note".to_string()];
+    let xml = open_csv_core::to_xml(&records, "r", "row", &headers, 3);
+    assert!(xml.contains("<x_y>a&amp;b</x_y>"), "{xml}");
+    assert!(xml.contains("<desc>&lt;tag&gt;</desc>"), "{xml}");
+    assert!(xml.contains("<note>say \"hi\"</note>"), "{xml}");
+    // Short row emits an empty element for the missing third cell.
+    assert!(xml.contains("<note/>"), "{xml}");
+}
+
+#[test]
+fn csv_to_xml_dedupes_repeated_headers_and_falls_back() {
+    let records = vec![csv::StringRecord::from(vec!["1", "2", "3"])];
+    let headers = vec!["a".to_string(), "a".to_string(), "".to_string()];
+    let xml = open_csv_core::to_xml(&records, "d", "r", &headers, 3);
+    assert!(xml.contains("<a>1</a>"), "{xml}");
+    assert!(xml.contains("<a_2>2</a_2>"), "{xml}");
+    assert!(xml.contains("<field3>3</field3>"), "{xml}");
+}

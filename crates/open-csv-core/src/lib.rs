@@ -3,7 +3,11 @@
 
 pub mod csv;
 pub mod dbml;
+pub mod pdf;
 pub mod sqlite;
+pub mod xml;
 
 pub use csv::{ColumnStats, CsvInfo, sniff_delimiter};
+pub use pdf::to_pdf;
 pub use sqlite::{ColumnInfo, ForeignKey, IndexInfo, SqliteDb, TableInfo};
+pub use xml::{element_name, to_xml};
