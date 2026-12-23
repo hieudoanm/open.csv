@@ -1,0 +1,18 @@
+[package]
+name = "open-csv-sheet"
+version = "0.0.1"
+edition = "2021"
+description = "open-csv Sheet — native CSV editor built with Rune"
+license = "MIT"
+
+# Standalone crate: excluded from the root Cargo workspace (Rune is pinned by
+# git revision and the app carries its own Cargo.lock).
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "be1ddc976a440563649e9b78f1044d9f7699f799" }
+rune-kit = { git = "https://github.com/anomalyco/rune", rev = "be1ddc976a440563649e9b78f1044d9f7699f799", default-features = false, features = ["table"] }
+open-csv-core = { path = "../../../../crates/open-csv-core" }
+csv = "=1.4.0"
+rfd = "=0.15.4"
+
+[dev-dependencies]
+tempfile = "=3.27.0"
