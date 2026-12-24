@@ -44,7 +44,7 @@ fn toolbar(s: &State, k: &Kit) -> El {
         .items_center()
         .gap(4.0)
         .child(
-            text("open-csv Sheet")
+            text("OpenCSV")
                 .font(k.ty.body_medium)
                 .color(k.c.text_base),
         )
@@ -76,6 +76,15 @@ fn toolbar(s: &State, k: &Kit) -> El {
                 .disabled(s.sheet.redo.is_empty())
                 .on_press(|s: &mut State| s.redo())
                 .build(k),
+        )
+        .child(separator(k))
+        .child(
+            Button::new(s.theme.label())
+                .variant(ButtonVariant::Ghost)
+                .control_size(ControlSize::Small)
+                .on_press(|s: &mut State| s.theme = s.theme.cycle())
+                .build(k)
+                .key("theme-toggle"),
         )
 }
 
