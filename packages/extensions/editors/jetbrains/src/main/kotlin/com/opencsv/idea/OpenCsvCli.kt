@@ -1,5 +1,7 @@
 package com.opencsv.idea
 
+import java.io.File
+
 /** Pure helpers shared by the plugin actions — kept IDE-free so they can be
  * unit-tested without the IntelliJ test framework. */
 object OpenCsvCli {
@@ -30,6 +32,25 @@ object OpenCsvCli {
     /** `open-csv csv move-column <file> --from <from> --to <to> -o <out>` */
     fun moveColumnArgs(file: String, from: String, to: String, out: String): List<String> =
         listOf("csv", "move-column", file, "--from", from, "--to", to, "-o", out)
+
+    /** `open-csv csv split <file> --rows <rows> -o <output-dir>` */
+    fun splitArgs(file: String, rows: String, outputDir: String): List<String> =
+        listOf("csv", "split", file, "--rows", rows, "-o", outputDir)
+
+    /** Default sibling directory used for CSV split chunks. */
+    fun defaultSplitOutputDir(file: String): String {
+        val source = File(file)
+        val parent = source.parentFile ?: File(".")
+        return File(parent, "${source.nameWithoutExtension}-parts").path
+    }
+
+    /** `open-csv csv from-xml <file> -o <out>` */
+    fun xmlToCsvArgs(file: String, out: String): List<String> =
+        listOf("csv", "from-xml", file, "-o", out)
+
+    /** Default CSV output path beside an XML input. */
+    fun defaultXmlCsvOutput(file: String): String =
+        File(File(file).parentFile ?: File("."), "${File(file).nameWithoutExtension}.csv").path
 
     /** `open-csv sqlite tables <db>` */
     fun tablesArgs(db: String): List<String> = listOf("sqlite", "tables", db)

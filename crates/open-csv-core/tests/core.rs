@@ -92,6 +92,70 @@ fn csv_row_and_column_delete_and_move() {
 }
 
 #[test]
+fn xml_to_csv_reverses_object_shaped_rows() {
+    let xml = r#"<?xml version="1.0"?>
+<data>
+  <row><name>Alice</name><age>30</age></row>
+  <row><name>Bob</name><age>25</age></row>
+</data>"#;
+    let csv = open_csv_core::xml_to_csv(xml, b',').unwrap();
+    assert_eq!(csv, "name,age\nAlice,30\nBob,25\n");
+}
+
+#[test]
+fn xml_to_csv_decodes_entities_and_unions_sparse_columns() {
+    let xml = r#"<data><row><name>A &amp; B</name><code>&#38;</code></row><row><name>C</name><extra>x</extra></row></data>"#;
+    let csv = open_csv_core::xml_to_csv(xml, b',').unwrap();
+    assert_eq!(csv, "name,code,extra\nA & B,&,\nC,,x\n");
+}
+
+#[test]
+fn xml_to_csv_preserves_positional_cell_rows_without_a_header() {
+    let xml = r#"<spreadsheet><sheet name="Data"><row index="1"><cell>h1</cell><cell>h2</cell></row><row index="2"><cell>a</cell><cell>b</cell></row></sheet></spreadsheet>"#;
+    let csv = open_csv_core::xml_to_csv(xml, b',').unwrap();
+    assert_eq!(csv, "h1,h2\na,b\n");
+}
+
+#[test]
+fn xml_to_csv_rejects_documents_without_rows() {
+    assert!(open_csv_core::xml_to_csv("<data/>", b',').is_err());
+    assert!(open_csv_core::xml_to_csv("<data><unclosed></data>", b',').is_err());
+}
+
+#[test]
+fn csv_split_repeats_header_and_limits_data_rows() {
+    let path = write_tmp("split.csv", "name,score\nalice,1\nbob,2\ncarol,3\ndave,4\n");
+    let output_dir = path.with_file_name(format!("split-out-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&output_dir);
+
+    let chunks = core_csv::split_file(&path, &output_dir, 2, None).unwrap();
+    assert_eq!(chunks.len(), 2);
+    assert_eq!(
+        std::fs::read_to_string(&chunks[0]).unwrap(),
+        "name,score\nalice,1\nbob,2\n"
+    );
+    assert_eq!(
+        std::fs::read_to_string(&chunks[1]).unwrap(),
+        "name,score\ncarol,3\ndave,4\n"
+    );
+    assert!(chunks[0].ends_with("split.part-00001.csv"));
+}
+
+#[test]
+fn csv_split_without_header_counts_every_record() {
+    let path = write_tmp("split-no-header.csv", "1,2\n3,4\n5,6\n");
+    let output_dir = path.with_file_name(format!("split-no-header-out-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&output_dir);
+
+    let chunks = core_csv::split_file(&path, &output_dir, 2, None).unwrap();
+    assert_eq!(chunks.len(), 2);
+    assert_eq!(std::fs::read_to_string(&chunks[0]).unwrap(), "1,2\n3,4\n");
+    assert_eq!(std::fs::read_to_string(&chunks[1]).unwrap(), "5,6\n");
+    assert!(core_csv::split_file(&path, &output_dir, 2, None).is_err());
+    assert!(core_csv::split_file(&path, &output_dir, 0, None).is_err());
+}
+
+#[test]
 fn csv_write_preserves_delimiter_and_records() {
     let records = vec![
         csv::StringRecord::from(vec!["a", "b"]),

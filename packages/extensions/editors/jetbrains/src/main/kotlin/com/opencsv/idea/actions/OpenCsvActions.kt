@@ -83,6 +83,15 @@ private fun requireCsv(e: AnActionEvent, project: Project): String? {
     return file.path
 }
 
+private fun requireXml(e: AnActionEvent, project: Project): String? {
+    val file = selectedFile(e)
+    if (file == null || !file.path.lowercase().endsWith(".xml")) {
+        notifyError(project, "Select a .xml file first")
+        return null
+    }
+    return file.path
+}
+
 private fun requireSqlite(e: AnActionEvent, project: Project): String? {
     val file = selectedFile(e)
     if (file == null || !OpenCsvCli.isSqliteFile(file.path)) {
@@ -233,6 +242,74 @@ class MoveCsvColumnAction : AnAction(
             OpenCsvCli.moveColumnArgs(path, from, to, path),
             transformNotification(project, path),
         )
+    }
+}
+
+/** `open-csv csv from-xml` — convert repeated-row XML to CSV. */
+class XmlToCsvAction : AnAction(
+    "Convert XML to CSV",
+    "Convert repeated-row XML to a CSV file",
+    null,
+) {
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabledAndVisible = e.project != null
+    }
+
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val path = requireXml(e, project) ?: return
+        val output = Messages.showInputDialog(
+            project,
+            "Output CSV file:",
+            "Convert XML to CSV",
+            null,
+            OpenCsvCli.defaultXmlCsvOutput(path),
+            null,
+        )?.trim()?.ifEmpty { null } ?: return
+        runCli(project, OpenCsvCli.xmlToCsvArgs(path, output)) {
+            LocalFileSystem.getInstance().refreshAndFindFileByPath(output)?.refresh(false, false)
+            notifyInfo(project, "open-csv: converted XML → $output")
+        }
+    }
+}
+
+/** `open-csv csv split` — split the selected CSV into row-limited chunks. */
+class SplitCsvAction : AnAction(
+    "Split CSV into Smaller Files",
+    "Split the selected CSV/TSV into row-limited chunk files",
+    null,
+) {
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabledAndVisible = e.project != null
+    }
+
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val path = requireCsv(e, project) ?: return
+        val rows = input(
+            project,
+            "Split CSV",
+            "Data rows per output file (the header is repeated in each chunk):",
+        ) ?: return
+        if ((rows.toIntOrNull() ?: 0) < 1) {
+            notifyError(project, "Rows per file must be a positive integer")
+            return
+        }
+        val defaultOutputDir = OpenCsvCli.defaultSplitOutputDir(path)
+        val outputDir = Messages.showInputDialog(
+            project,
+            "Output directory for split files:",
+            "Split CSV",
+            null,
+            defaultOutputDir,
+            null,
+        )?.trim()?.ifEmpty { null } ?: return
+        runCli(project, OpenCsvCli.splitArgs(path, rows, outputDir)) { output ->
+            LocalFileSystem.getInstance().refreshAndFindFileByPath(File(path).parent ?: ".")
+                ?.refresh(false, true)
+            val count = output.lines().count { it.isNotBlank() }
+            notifyInfo(project, "open-csv: created $count split file(s) in $outputDir")
+        }
     }
 }
 

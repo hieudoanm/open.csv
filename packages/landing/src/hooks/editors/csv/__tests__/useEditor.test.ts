@@ -7,6 +7,7 @@ import { createGrid } from '@/lib/editors/csv/grid';
 import { createWorkbook, setActiveSheetGrid } from '@/lib/editors/csv/workbook';
 import type { Workbook } from '@/lib/editors/csv/types';
 import { useEditor } from '@/hooks/editors/csv/useEditor';
+import { saveAs } from 'file-saver';
 import { vi } from 'vitest';
 
 const gridKey = (
@@ -58,6 +59,36 @@ describe('useEditor', () => {
       value: vi.fn(),
       writable: true,
     });
+  });
+
+  it('exports split CSV files after prompting for chunk size', () => {
+    const prompt = vi.spyOn(window, 'prompt').mockImplementation(() => '2');
+    const confirm = vi.spyOn(window, 'confirm').mockImplementation(() => true);
+    const { result } = renderEditor();
+
+    act(() => result.current.onExportSplit());
+
+    expect(prompt).toHaveBeenCalled();
+    expect(confirm).toHaveBeenCalled();
+    expect(vi.mocked(saveAs, true).mock.calls[0][1]).toBe('Sheet_1-split.zip');
+    prompt.mockRestore();
+    confirm.mockRestore();
+  });
+
+  it('rejects an invalid split chunk size', () => {
+    vi.spyOn(window, 'prompt').mockImplementation(() => '0');
+    const alert = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    const saveCount = vi.mocked(saveAs, true).mock.calls.length;
+    const { result } = renderEditor();
+
+    act(() => result.current.onExportSplit());
+
+    expect(alert).toHaveBeenCalledWith(
+      'Rows per file must be a positive integer.'
+    );
+    expect(vi.mocked(saveAs, true).mock.calls).toHaveLength(saveCount);
+    vi.mocked(window.prompt).mockRestore();
+    alert.mockRestore();
   });
 
   it('moves the focus with arrow keys and Tab', () => {
@@ -425,6 +456,17 @@ describe('useEditor', () => {
     expect(getWorkbook().sheets[0].grid).toEqual([
       ['a', 'b'],
       ['c', 'd'],
+    ]);
+
+    act(() =>
+      result.current.onImport(
+        '<data><row><name>Alice</name><age>30</age></row></data>'
+      )
+    );
+    act(() => refresh());
+    expect(getWorkbook().sheets[0].grid).toEqual([
+      ['name', 'age'],
+      ['Alice', '30'],
     ]);
 
     act(() => result.current.onImport(''));

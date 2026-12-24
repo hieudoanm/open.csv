@@ -214,6 +214,16 @@
         "category": "OpenCSV"
       },
       {
+        "command": "opencsv.splitCsv",
+        "title": "Split CSV into Smaller Files…",
+        "category": "OpenCSV"
+      },
+      {
+        "command": "opencsv.xmlToCsv",
+        "title": "Convert XML to CSV…",
+        "category": "OpenCSV"
+      },
+      {
         "command": "opencsv.toggleRainbow",
         "title": "Toggle Rainbow Columns",
         "category": "OpenCSV"

@@ -2,7 +2,7 @@
 
 use std::fs::File;
 use std::io::{BufRead, BufReader};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 use thiserror::Error;
@@ -112,7 +112,7 @@ pub fn delimiter_of(path: &Path) -> u8 {
     sniff_delimiter(path).unwrap_or(b',')
 }
 
-fn invalid(message: impl Into<String>) -> CsvError {
+pub(crate) fn invalid(message: impl Into<String>) -> CsvError {
     CsvError::InvalidInput(message.into())
 }
 
@@ -211,6 +211,100 @@ pub fn move_column(
             csv::StringRecord::from(fields)
         })
         .collect())
+}
+
+/// Split a CSV into row-limited chunk files without loading the full input
+/// into memory. The detected header record is repeated at the start of every
+/// chunk and does not count toward `rows_per_file`.
+///
+/// Returns the created chunk paths. Existing chunk files are never overwritten.
+pub fn split_file(
+    path: &Path,
+    output_dir: &Path,
+    rows_per_file: usize,
+    delimiter: Option<u8>,
+) -> Result<Vec<PathBuf>, CsvError> {
+    if rows_per_file == 0 {
+        return Err(invalid("rows per file must be 1 or greater"));
+    }
+    if output_dir.exists() && !output_dir.is_dir() {
+        return Err(invalid(format!(
+            "output directory is not a directory: {}",
+            output_dir.display()
+        )));
+    }
+    std::fs::create_dir_all(output_dir)?;
+
+    let delim = delimiter.unwrap_or_else(|| delimiter_of(path));
+    let mut rdr = reader_for(path, Some(delim))?;
+    let mut records = rdr.records();
+    let first = match records.next() {
+        Some(record) => record?,
+        None => return Ok(Vec::new()),
+    };
+    let has_header = looks_like_header(&first);
+    let mut pending_data = (!has_header).then_some(first.clone());
+
+    let stem = path
+        .file_stem()
+        .and_then(|value| value.to_str())
+        .unwrap_or("part");
+    let extension = path
+        .extension()
+        .and_then(|value| value.to_str())
+        .unwrap_or("csv");
+    let mut created = Vec::new();
+    let mut chunk_index = 1usize;
+
+    loop {
+        let mut rows_in_chunk = 0usize;
+        let mut writer: Option<csv::Writer<File>> = None;
+        let mut output_path = output_dir.to_path_buf();
+
+        while rows_in_chunk < rows_per_file {
+            let next = if let Some(record) = pending_data.take() {
+                Some(Ok(record))
+            } else {
+                records.next()
+            };
+            let record = match next {
+                Some(record) => record?,
+                None => break,
+            };
+
+            if writer.is_none() {
+                output_path = output_dir.join(format!("{stem}.part-{chunk_index:05}.{extension}"));
+                if output_path.exists() {
+                    return Err(invalid(format!(
+                        "output chunk already exists: {}",
+                        output_path.display()
+                    )));
+                }
+                let mut chunk_writer = csv::WriterBuilder::new()
+                    .delimiter(delim)
+                    .flexible(true)
+                    .from_writer(File::create(&output_path)?);
+                if has_header {
+                    chunk_writer.write_record(&first)?;
+                }
+                writer = Some(chunk_writer);
+            }
+
+            if let Some(chunk_writer) = writer.as_mut() {
+                chunk_writer.write_record(&record)?;
+            }
+            rows_in_chunk += 1;
+        }
+
+        let Some(mut chunk_writer) = writer else {
+            break;
+        };
+        chunk_writer.flush()?;
+        created.push(output_path);
+        chunk_index += 1;
+    }
+
+    Ok(created)
 }
 
 /// Write records using the requested delimiter, preserving inconsistent row

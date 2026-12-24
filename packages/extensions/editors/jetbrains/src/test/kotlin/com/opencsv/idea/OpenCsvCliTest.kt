@@ -1,5 +1,7 @@
 package com.opencsv.idea
 
+import java.io.File
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -47,6 +49,34 @@ class OpenCsvCliTest {
         assertEquals(
             listOf("csv", "move-column", "data.csv", "--from", "4", "--to", "2", "-o", "out.csv"),
             OpenCsvCli.moveColumnArgs("data.csv", "4", "2", "out.csv"),
+        )
+    }
+
+    @Test
+    fun `splitArgs builds the csv split command line`() {
+        assertEquals(
+            listOf("csv", "split", "data.csv", "--rows", "10000", "-o", "parts"),
+            OpenCsvCli.splitArgs("data.csv", "10000", "parts"),
+        )
+    }
+
+    @Test
+    fun `defaultSplitOutputDir uses a sibling stem-parts directory`() {
+        assertEquals(
+            listOf("data", "sales-parts").joinToString(File.separator),
+            OpenCsvCli.defaultSplitOutputDir("data${File.separator}sales.csv"),
+        )
+    }
+
+    @Test
+    fun `xmlToCsvArgs builds the xml conversion command line`() {
+        assertEquals(
+            listOf("csv", "from-xml", "data.xml", "-o", "data.csv"),
+            OpenCsvCli.xmlToCsvArgs("data.xml", "data.csv"),
+        )
+        assertEquals(
+            listOf("data", "sales.csv").joinToString(File.separator),
+            OpenCsvCli.defaultXmlCsvOutput("data${File.separator}sales.xml"),
         )
     }
 

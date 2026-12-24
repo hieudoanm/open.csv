@@ -6,7 +6,7 @@
         Inspect, query and convert CSV/TSV files and SQLite databases with
         the `open-csv` CLI.
 
-        Provides actions to run `open-csv csv inspect|stats|to-sqlite` and
+        Provides actions to run `open-csv csv inspect|stats|split|from-xml|to-sqlite` and
         `open-csv sqlite tables|schema|query|export` against the selected
         file — the CLI path is configurable in Settings → Tools → OpenCSV.
 
@@ -43,6 +43,10 @@
                     text="Move CSV Row" description="Move a row in the selected CSV/TSV file"/>
             <action id="opencsv.MoveCsvColumn" class="com.opencsv.idea.actions.MoveCsvColumnAction"
                     text="Move CSV Column" description="Move a column in the selected CSV/TSV file"/>
+            <action id="opencsv.SplitCsv" class="com.opencsv.idea.actions.SplitCsvAction"
+                    text="Split CSV into Smaller Files" description="Split the selected CSV/TSV into row-limited chunk files"/>
+            <action id="opencsv.XmlToCsv" class="com.opencsv.idea.actions.XmlToCsvAction"
+                    text="Convert XML to CSV" description="Convert repeated-row XML to a CSV file"/>
             <action id="opencsv.CsvToSqlite" class="com.opencsv.idea.actions.CsvToSqliteAction"
                     text="Import CSV into SQLite" description="Import the selected CSV/TSV into a SQLite database"/>
             <separator/>

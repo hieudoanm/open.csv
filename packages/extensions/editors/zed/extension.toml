@@ -35,6 +35,14 @@ requires_argument = true
 description = "Move a column or return transformed CSV text: /open-csv-move-column <file.csv> <from> <to> [write]"
 requires_argument = true
 
+[slash_commands.open-csv-split]
+description = "Split a CSV/TSV into row-limited files: /open-csv-split <file.csv> <rows> [output-dir]"
+requires_argument = true
+
+[slash_commands.open-csv-xml-to-csv]
+description = "Convert repeated-row XML to CSV: /open-csv-xml-to-csv <file.xml> [output.csv]"
+requires_argument = true
+
 [slash_commands.open-csv-sqlite-tables]
 description = "List tables in a SQLite database: /open-csv-sqlite-tables <file.db>"
 requires_argument = true

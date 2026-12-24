@@ -79,6 +79,19 @@ pub enum CsvCommand {
         #[command(flatten)]
         delim: DelimiterArg,
     },
+    /// Split a CSV into row-limited chunk files. If present, the header row is
+    /// repeated in each chunk and does not count toward the row limit.
+    Split {
+        file: PathBuf,
+        /// Data rows per output file.
+        #[arg(long)]
+        rows: usize,
+        /// Directory for chunks (default: `<file-stem>-parts` beside the input).
+        #[arg(short = 'o', long)]
+        output_dir: Option<PathBuf>,
+        #[command(flatten)]
+        delim: DelimiterArg,
+    },
     /// Move one column to another position (1-based positions).
     MoveColumn {
         file: PathBuf,
@@ -135,6 +148,17 @@ pub enum CsvCommand {
         /// Treat the first row as data even when it looks like a header.
         #[arg(long)]
         no_header: bool,
+        #[command(flatten)]
+        delim: DelimiterArg,
+    },
+    /// Convert repeated-row XML back to CSV. Object-shaped row children become
+    /// the header; positional `<cell>` rows are emitted without one.
+    #[command(alias = "xml-to-csv")]
+    FromXml {
+        file: PathBuf,
+        /// Write to a file instead of stdout.
+        #[arg(short = 'o', long)]
+        output: Option<PathBuf>,
         #[command(flatten)]
         delim: DelimiterArg,
     },
@@ -255,6 +279,24 @@ pub fn run(command: CsvCommand) -> Result<()> {
                 core_csv::move_row(&records, from, to)
             })?;
         }
+        CsvCommand::Split {
+            file,
+            rows,
+            output_dir,
+            delim,
+        } => {
+            let file = must_exist(&file, "csv")?;
+            let output_dir = output_dir.unwrap_or_else(|| {
+                let stem = file
+                    .file_stem()
+                    .and_then(|value| value.to_str())
+                    .unwrap_or("csv");
+                file.with_file_name(format!("{stem}-parts"))
+            });
+            for path in core_csv::split_file(&file, &output_dir, rows, delim.byte())? {
+                println!("{}", path.display());
+            }
+        }
         CsvCommand::MoveColumn {
             file,
             from,
@@ -326,6 +368,20 @@ pub fn run(command: CsvCommand) -> Result<()> {
                 std::fs::write(&output, xml)?;
             } else {
                 print!("{xml}");
+            }
+        }
+        CsvCommand::FromXml {
+            file,
+            output,
+            delim,
+        } => {
+            let file = must_exist(&file, "xml")?;
+            let xml = std::fs::read_to_string(&file)?;
+            let csv = open_csv_core::xml_to_csv(&xml, delim.byte().unwrap_or(b','))?;
+            if let Some(output) = output {
+                std::fs::write(&output, csv)?;
+            } else {
+                print!("{csv}");
             }
         }
         CsvCommand::ToPdf {

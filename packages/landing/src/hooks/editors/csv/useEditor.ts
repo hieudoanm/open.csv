@@ -28,7 +28,8 @@ import {
 import { columnToLabel } from '@/lib/editors/csv/columns';
 import { fillRegion } from '@/lib/editors/csv/autofill';
 import { parseDelimited } from '@/lib/editors/csv/csv';
-import { downloadWorkbook } from '@/lib/editors/csv/export';
+import { parseXmlToGrid } from '@/lib/editors/csv/xml';
+import { downloadSplitCsv, downloadWorkbook } from '@/lib/editors/csv/export';
 import {
   Bounds,
   clampPosition,
@@ -107,6 +108,7 @@ interface EditorApi {
   onNew: () => void;
   onImport: (text: string) => void;
   onExport: (format: ExportFormat) => void;
+  onExportSplit: () => void;
   onPrint: () => void;
   onAddRow: () => void;
   onAddColumn: () => void;
@@ -596,7 +598,17 @@ export const useEditor = (
 
   const onImport = useCallback(
     (text: string): void => {
-      const parsed = parseDelimited(text);
+      let parsed;
+      try {
+        parsed = text.trimStart().startsWith('<')
+          ? parseXmlToGrid(text)
+          : parseDelimited(text);
+      } catch (error) {
+        window.alert(
+          error instanceof Error ? error.message : 'Unable to import file'
+        );
+        return;
+      }
       const grid = parsed.length > 0 ? parsed : createGrid(1, 1);
       setWorkbook((prev) => setActiveSheetGrid(prev, grid));
       setSelection({ anchor: { row: 0, col: 0 }, focus: { row: 0, col: 0 } });
@@ -610,6 +622,20 @@ export const useEditor = (
     (format: ExportFormat) => downloadWorkbook(workbook, format),
     [workbook]
   );
+
+  const onExportSplit = useCallback((): void => {
+    const input = window.prompt('Rows per split CSV file', '1000');
+    if (input === null) return;
+    const rowsPerFile = Number(input);
+    if (!Number.isInteger(rowsPerFile) || rowsPerFile < 1) {
+      window.alert('Rows per file must be a positive integer.');
+      return;
+    }
+    const repeatFirstRow = window.confirm(
+      'Repeat the first row as a header in each split file?'
+    );
+    downloadSplitCsv(workbook, rowsPerFile, repeatFirstRow);
+  }, [workbook]);
 
   const onPrint = useCallback((): void => {
     window.print();
@@ -775,6 +801,7 @@ export const useEditor = (
     onNew,
     onImport,
     onExport,
+    onExportSplit,
     onPrint,
     onAddRow,
     onAddColumn,

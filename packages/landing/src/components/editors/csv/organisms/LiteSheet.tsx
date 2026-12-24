@@ -92,6 +92,9 @@ export const LiteSheet: FC = () => {
         <button className={buttonClass} onClick={() => editor.onExport('csv')}>
           <FiDownload /> Export CSV
         </button>
+        <button className={buttonClass} onClick={editor.onExportSplit}>
+          <FiDownload /> Split CSV
+        </button>
       </div>
       <div
         ref={containerRef}

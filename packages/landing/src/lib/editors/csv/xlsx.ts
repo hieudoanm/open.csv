@@ -18,12 +18,12 @@ const cellXml = (sheet: Sheet): string => {
 };
 
 const worksheetXml = (
-  sheet: Sheet,
+  sheet: Sheet
 ): string => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${cellXml(sheet)}</sheetData></worksheet>`;
 
 const workbookXml = (
-  name: string,
+  name: string
 ): string => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${escapeXml(name)}" sheetId="1" r:id="rId1"/></sheets></workbook>`;
 
@@ -83,7 +83,9 @@ const crc32 = (bytes: Uint8Array): number => {
 
 const textEncoder = (): TextEncoder => new TextEncoder();
 
-const zip = (files: Array<{ name: string; data: Uint8Array }>): Uint8Array => {
+export const zipFiles = (
+  files: Array<{ name: string; data: Uint8Array }>
+): Uint8Array => {
   const writer = new ByteWriter();
   const central: number[] = [];
   let offset = 0;
@@ -133,21 +135,20 @@ const zip = (files: Array<{ name: string; data: Uint8Array }>): Uint8Array => {
   const centralBytes = new Uint8Array(central);
   writer.writeBytes(Array.from(centralBytes));
 
-  const endOffset = offset + centralBytes.length;
   writer.writeUint32(0x06054b50);
   writer.writeUint16(0);
   writer.writeUint16(0);
   writer.writeUint16(files.length);
   writer.writeUint16(files.length);
   writer.writeUint32(centralBytes.length);
-  writer.writeUint32(endOffset);
+  writer.writeUint32(offset);
   writer.writeUint16(0);
 
   return writer.toUint8Array();
 };
 
 export const buildXlsx = (sheet: Sheet): Uint8Array =>
-  zip([
+  zipFiles([
     {
       name: '[Content_Types].xml',
       data: textEncoder().encode(contentTypesXml),

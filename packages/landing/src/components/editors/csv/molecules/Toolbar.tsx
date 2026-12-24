@@ -37,6 +37,7 @@ interface ToolbarProps {
   onNew: () => void;
   onImport: (text: string) => void;
   onExport: (format: ExportFormat) => void;
+  onExportSplit: () => void;
   onPrint: () => void;
   onAddRow: () => void;
   onAddColumn: () => void;
@@ -71,6 +72,7 @@ const Toolbar: FC<ToolbarProps> = ({
   onNew,
   onImport,
   onExport,
+  onExportSplit,
   onPrint,
   onAddRow,
   onAddColumn,
@@ -122,7 +124,7 @@ const Toolbar: FC<ToolbarProps> = ({
       <input
         ref={fileInput}
         aria-label="Import CSV file"
-        accept=".csv,.tsv,text/csv,text/tab-separated-values"
+        accept=".csv,.tsv,.xml,text/csv,text/tab-separated-values,application/xml"
         className="hidden"
         type="file"
         onChange={(event) => {
@@ -135,9 +137,10 @@ const Toolbar: FC<ToolbarProps> = ({
         aria-label="Export as"
         className="select select-ghost select-sm w-24 font-normal"
         onChange={(event) => {
-          const format = event.target.value as ExportFormat;
-          if (!format) return;
-          onExport(format);
+          const value = event.target.value;
+          if (!value) return;
+          if (value === 'split-csv') onExportSplit();
+          else onExport(value as ExportFormat);
           if (exportSelect.current) exportSelect.current.value = '';
         }}>
         <option value="">Export</option>
@@ -148,6 +151,7 @@ const Toolbar: FC<ToolbarProps> = ({
             </option>
           )
         )}
+        <option value="split-csv">split .csv</option>
       </select>
       <button className={buttonClass} onClick={onPrint}>
         <FiPrinter /> Print

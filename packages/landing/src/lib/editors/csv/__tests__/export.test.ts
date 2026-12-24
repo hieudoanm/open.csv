@@ -3,11 +3,17 @@ vi.mock('file-saver', () => ({
 }));
 
 import { saveAs } from 'file-saver';
-import { downloadWorkbook } from '@/lib/editors/csv/export';
+import {
+  downloadSplitCsv,
+  downloadWorkbook,
+  splitGridRows,
+} from '@/lib/editors/csv/export';
 import { createSheet, createWorkbook } from '@/lib/editors/csv/workbook';
 import { vi } from 'vitest';
 
-const buildWorkbook = (name = 'My Sheet'): ReturnType<typeof createWorkbook> => {
+const buildWorkbook = (
+  name = 'My Sheet'
+): ReturnType<typeof createWorkbook> => {
   const workbook = createWorkbook([createSheet(name, 2, 2)]);
   const sheet = workbook.sheets[0];
   sheet.grid[0][0] = 'a';
@@ -32,6 +38,33 @@ describe('downloadWorkbook', () => {
       reader.onerror = () => reject(reader.error);
       reader.readAsText(blob);
     });
+
+  it('splits grids into row-limited chunks with a repeated first row', () => {
+    const grid = [
+      ['h1', 'h2'],
+      ['a1', 'b1'],
+      ['a2', 'b2'],
+      ['a3', 'b3'],
+    ];
+    expect(splitGridRows(grid, 2, true)).toEqual([
+      [grid[0], grid[1], grid[2]],
+      [grid[0], grid[3]],
+    ]);
+    expect(splitGridRows(grid, 2, false)).toEqual([
+      [grid[0], grid[1]],
+      [grid[2], grid[3]],
+    ]);
+    expect(() => splitGridRows(grid, 0, false)).toThrow(/positive integer/);
+  });
+
+  it('exports split CSV chunks as one ZIP archive', () => {
+    const workbook = createWorkbook([createSheet('Big Sheet', 4, 1)]);
+    downloadSplitCsv(workbook, 2, true);
+    expect(vi.mocked(saveAs, true).mock.calls[0][1]).toBe(
+      'Big_Sheet-split.zip'
+    );
+    expect(lastBlob().type).toBe('application/zip');
+  });
 
   it('exports CSV', async () => {
     downloadWorkbook(buildWorkbook(), 'csv');
@@ -85,7 +118,7 @@ describe('downloadWorkbook', () => {
     downloadWorkbook(buildWorkbook(), 'xlsx');
     expect(vi.mocked(saveAs, true).mock.calls[0][1]).toBe('My_Sheet.xlsx');
     expect(lastBlob().type).toBe(
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     );
   });
 
@@ -100,7 +133,9 @@ describe('downloadWorkbook', () => {
 
   it('sanitizes the sheet name for the filename', () => {
     downloadWorkbook(buildWorkbook('My/Sneaky:Name!'), 'csv');
-    expect(vi.mocked(saveAs, true).mock.calls[0][1]).toBe('My_Sneaky_Name_.csv');
+    expect(vi.mocked(saveAs, true).mock.calls[0][1]).toBe(
+      'My_Sneaky_Name_.csv'
+    );
   });
 
   it('exports HTML for an empty sheet', async () => {

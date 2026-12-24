@@ -13,10 +13,15 @@
 - `to-xml` — convert to XML: one element per cell named by the header row
   (`field1`, `field2`… without one), with `--root`/`--row` element names and
   `--no-header` to force generated names.
+- `from-xml` — flatten repeated-row XML back to CSV. Object-shaped rows
+  (uniformly named elements with unique child elements) become header
+  columns; positional `<cell>` rows round-trip with no added header.
 - `delete-rows` / `delete-columns` — remove 1-based rows/columns, including
   comma-separated ranges such as `2,4-6`.
 - `move-row` / `move-column` — reorder one row or column by 1-based source
   and destination positions. Transformations write to stdout or `-o`.
+- `split` — stream large CSV/TSV files into row-limited chunk files. Detected
+  headers are repeated in each chunk and do not count toward `--rows`.
 
 ## SQLite toolkit
 
@@ -29,11 +34,13 @@
 ## Editor surfaces
 
 - **VS Code** — rainbow column highlights, CSV inspect/stats, an editable
-  CSV grid with row/column add/delete/move, and `open-csv` CLI commands.
+  CSV grid with row/column add/delete/move, CSV splitting, XML→CSV
+  conversion, and `open-csv` CLI commands.
 - **Zed** — Rust `cdylib` → `wasm32-wasip2`; `/open-csv-*` slash
-  commands with in-process CSV parsing and row/column transformations.
-- **JetBrains** — Kotlin plugin; Tools-menu CSV row/column actions shell out
-  to the CLI.
+  commands with in-process CSV parsing, row/column transformations, CLI splitting, and `/open-csv-xml-to-csv`
+  conversion.
+- **JetBrains** — Kotlin plugin; Tools-menu CSV row/column, split, and XML→CSV actions
+  shell out to the CLI.
 - **Browser** — `/editors/lite` single-grid CSV/TSV editor and
-  `/editors/full` multi-sheet workbook with row/column add/delete/move,
-  ported from omni; all client-side.
+  `/editors/full` multi-sheet workbook with row/column add/delete/move and
+  split-CSV ZIP export, and XML import, ported from omni; all client-side.

@@ -1,6 +1,7 @@
 /** open-csv — CSV/TSV + SQLite extension.
  * Activation wiring only; logic lives in csv/rainbow/inspect/cli modules. */
 
+import * as path from 'path';
 import * as vscode from 'vscode';
 import { RainbowHighlighter } from './rainbow';
 import { formatShape, inspectDocument } from './inspect';
@@ -215,6 +216,84 @@ export function activate(context: vscode.ExtensionContext): void {
         '--to',
         to.trim(),
       ]);
+    }),
+
+    vscode.commands.registerCommand('opencsv.xmlToCsv', async () => {
+      const doc = vscode.window.activeTextEditor?.document;
+      if (!doc || !/\.xml$/i.test(doc.fileName)) {
+        vscode.window.showWarningMessage('open-csv: no active XML file');
+        return;
+      }
+      const target = await vscode.window.showSaveDialog({
+        title: 'Convert XML to CSV — choose output',
+        defaultUri: vscode.Uri.file(doc.fileName.replace(/\.xml$/i, '.csv')),
+        filters: { CSV: ['csv'] },
+      });
+      if (!target) return;
+      await doc.save();
+      const { code, stderr } = await runOpenCsv(
+        ['csv', 'from-xml', doc.fileName, '-o', target.fsPath],
+        output
+      );
+      if (code === 0) {
+        vscode.window.showInformationMessage(
+          `open-csv: converted XML → ${target.fsPath}`
+        );
+      } else {
+        vscode.window.showErrorMessage(
+          `open-csv: XML conversion failed — ${stderr.trim() || 'see output'}`
+        );
+      }
+    }),
+
+    vscode.commands.registerCommand('opencsv.splitCsv', async () => {
+      const doc = activeTableDocument('csv');
+      if (!doc) {
+        vscode.window.showWarningMessage('open-csv: no active CSV/TSV file');
+        return;
+      }
+      const rows = await vscode.window.showInputBox({
+        title: 'Split CSV',
+        placeHolder: 'Data rows per output file, e.g. 10000',
+        ignoreFocusOut: true,
+        validateInput: (value) =>
+          /^\d+$/.test(value.trim()) && Number(value.trim()) > 0
+            ? undefined
+            : 'Enter a positive integer row count',
+      });
+      if (!rows) return;
+      const parsed = path.parse(doc.fileName);
+      const outputDir = await vscode.window.showInputBox({
+        title: 'Split CSV output directory',
+        value: path.join(parsed.dir, `${parsed.name}-parts`),
+        ignoreFocusOut: true,
+        validateInput: (value) =>
+          value.trim() ? undefined : 'Enter an output directory',
+      });
+      if (!outputDir) return;
+      await doc.save();
+      const { code, stdout, stderr } = await runOpenCsv(
+        [
+          'csv',
+          'split',
+          doc.fileName,
+          '--rows',
+          rows.trim(),
+          '-o',
+          outputDir.trim(),
+        ],
+        output
+      );
+      if (code !== 0) {
+        vscode.window.showErrorMessage(
+          `open-csv: split failed — ${stderr.trim() || 'see output'}`
+        );
+        return;
+      }
+      const count = stdout.split(/\r?\n/).filter(Boolean).length;
+      vscode.window.showInformationMessage(
+        `open-csv: split into ${count} file${count === 1 ? '' : 's'}`
+      );
     }),
 
     vscode.commands.registerCommand('opencsv.toggleRainbow', () => {

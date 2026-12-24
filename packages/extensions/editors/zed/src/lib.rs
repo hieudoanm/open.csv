@@ -12,6 +12,8 @@
 //!   /open-csv-delete-columns <file.csv> <columns> [write] transformed CSV/in-place write
 //!   /open-csv-move-row <file.csv> <from> <to> [write]     transformed CSV/in-place write
 //!   /open-csv-move-column <file.csv> <from> <to> [write]   transformed CSV/in-place write
+//!   /open-csv-split <file.csv> <rows> [output-dir]          split via the CLI
+//!   /open-csv-xml-to-csv <file.xml> [output.csv]            convert XML via the CLI
 //!
 //! The optional `write` token delegates to the `open-csv` CLI and rewrites the
 //! file in place; without it the transformed CSV is returned as text.
@@ -48,11 +50,46 @@ impl zed::Extension for OpenCsvExtension {
             .first()
             .ok_or("usage: /open-csv-<cmd> <file.csv>")?
             .to_string();
+        let root = worktree.root_path();
+        let abs = format!("{}/{}", root.trim_end_matches('/'), rel);
+        if command.name == "open-csv-xml-to-csv" {
+            if !rel.to_lowercase().ends_with(".xml") {
+                return Err("expected a .xml path".into());
+            }
+            let mut cli_args = vec!["csv", "from-xml", &abs];
+            let output_path;
+            if let Some(output) = args.get(1) {
+                output_path = if output.starts_with('/') {
+                    output.clone()
+                } else {
+                    abs_path(worktree, output)
+                };
+                cli_args.extend(["-o", &output_path]);
+            }
+            let stdout = run_cli(&cli_args)?;
+            if stdout.is_empty() {
+                return Ok(text_output(format!("converted {rel} to CSV")));
+            }
+            return Ok(text_output(stdout));
+        }
         if !is_table_file(&rel) {
             return Err("expected a .csv or .tsv path".into());
         }
-        let root = worktree.root_path();
-        let abs = format!("{}/{}", root.trim_end_matches('/'), rel);
+        if command.name == "open-csv-split" {
+            let rows = args.get(1).ok_or("missing rows-per-file count")?;
+            let mut cli_args = vec!["csv", "split", &abs, "--rows", rows];
+            let output_dir;
+            if let Some(dir) = args.get(2) {
+                output_dir = if dir.starts_with('/') {
+                    dir.clone()
+                } else {
+                    abs_path(worktree, dir)
+                };
+                cli_args.extend(["-o", &output_dir]);
+            }
+            let stdout = run_cli(&cli_args)?;
+            return Ok(text_output(stdout));
+        }
         let text = worktree
             .read_text_file(&abs)
             .map_err(|e| format!("cannot read {rel}: {e}"))?;

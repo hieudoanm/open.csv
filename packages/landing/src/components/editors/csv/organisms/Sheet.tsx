@@ -48,6 +48,7 @@ export const Sheet: FC = () => {
         onNew={editor.onNew}
         onImport={editor.onImport}
         onExport={editor.onExport}
+        onExportSplit={editor.onExportSplit}
         onPrint={editor.onPrint}
         onAddRow={editor.onAddRow}
         onAddColumn={editor.onAddColumn}

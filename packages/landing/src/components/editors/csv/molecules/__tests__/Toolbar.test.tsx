@@ -11,6 +11,7 @@ describe('Toolbar', () => {
     onNew: vi.fn(),
     onImport: vi.fn(),
     onExport: vi.fn(),
+    onExportSplit: vi.fn(),
     onPrint: vi.fn(),
     onAddRow: vi.fn(),
     onAddColumn: vi.fn(),
@@ -126,6 +127,15 @@ describe('Toolbar', () => {
       target: { value: 'xlsx' },
     });
     expect(baseProps.onExport).toHaveBeenCalledWith('xlsx');
+  });
+
+  it('triggers split CSV export from the export select', () => {
+    render(<Toolbar {...baseProps} />);
+    fireEvent.change(screen.getByLabelText('Export as'), {
+      target: { value: 'split-csv' },
+    });
+    expect(baseProps.onExportSplit).toHaveBeenCalledTimes(1);
+    expect(baseProps.onExport).not.toHaveBeenCalled();
   });
 
   it('ignores the placeholder export option', () => {
