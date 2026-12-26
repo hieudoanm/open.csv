@@ -24,6 +24,12 @@ open-csv sqlite tables warehouse.db
 open-csv sqlite export warehouse.db revenue out.csv
 ```
 
+## Screenshots
+
+| Desktop spreadsheet editor | Browser editors |
+| --- | --- |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="packages/apps/desktop/rune/e2e/screenshots/dark/02-csv.png"><img alt="open-csv-sheet desktop app editing a CSV file" src="packages/apps/desktop/rune/e2e/screenshots/light/02-csv.png"></picture> | ![Browser spreadsheet editors](packages/landing/screenshots/01-editors.png) |
+
 ## Packages
 
 | Path                                    | What                                                           |
