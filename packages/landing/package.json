@@ -19,6 +19,7 @@
     "daisyui": "5.8.3",
     "file-saver": "2.0.5",
     "highlight.js": "11.13.0",
+    "motion": "15.0.3",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -51,5 +52,5 @@
     "url": "https://hieudoanm.github.io"
   },
   "license": "MIT",
-  "description": "open-csv — CSV & SQLite toolkit landing page"
+  "description": "open-csv \u2014 CSV & SQLite toolkit landing page"
 }
