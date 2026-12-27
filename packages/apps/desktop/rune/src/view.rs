@@ -43,11 +43,7 @@ fn toolbar(s: &State, k: &Kit) -> El {
         .w_full()
         .items_center()
         .gap(4.0)
-        .child(
-            text("OpenCSV")
-                .font(k.ty.body_medium)
-                .color(k.c.text_base),
-        )
+        .child(text("OpenCSV").font(k.ty.body_medium).color(k.c.text_base))
         .child(text(title).font(k.ty.text_small).color(k.c.text_muted))
         .child(rune::el().grow(1.0))
         .child(tool("New", |s| s.new_sheet(), k))
