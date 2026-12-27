@@ -25,11 +25,7 @@ class MockObserver {
 }
 
 global.ResizeObserver = MockObserver as unknown as typeof ResizeObserver;
-global.IntersectionObserver = Object.assign(new MockObserver(), {
-  root: null,
-  rootMargin: '',
-  thresholds: [],
-}) as unknown as typeof IntersectionObserver;
+global.IntersectionObserver = MockObserver as unknown as typeof IntersectionObserver;
 
 const installDomMocks = (): void => {
   Object.defineProperty(window, 'matchMedia', {
