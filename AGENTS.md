@@ -20,7 +20,7 @@ editors, and a shared Rust core.
   SQLite)
 - `packages/extensions/editors/jetbrains` — Kotlin IntelliJ plugin shelling
   out to the `open-csv` CLI
-- `packages/apps/desktop/rune` — `open-csv-sheet`: native CSV/TSV editor
+- `packages/apps/cross/rune` — `open-csv-sheet`: native CSV/TSV editor
   (Rune + rune-kit `EditableGrid` over `open-csv-core`); standalone crate,
   excluded from the workspace, own `Cargo.lock` (own AGENTS.md)
 

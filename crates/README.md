@@ -19,6 +19,6 @@ cargo fmt --all -- --check
 cargo run -p open-csv-cli   # run the CLI
 ```
 
-The Rune desktop app under `packages/apps/desktop/rune` is deliberately
+The Rune desktop app under `packages/apps/cross/rune` is deliberately
 **excluded** from this workspace — it pins the Rune framework by git revision
 and carries its own lockfile.

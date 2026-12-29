@@ -2,7 +2,7 @@
 members = ["crates/*"]
 exclude = [
     "packages/extensions/editors/zed",
-    "packages/apps/desktop/rune",
+    "packages/apps/cross/rune",
 ]
 resolver = "2"
 

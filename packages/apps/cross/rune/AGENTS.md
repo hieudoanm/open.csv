@@ -1,4 +1,4 @@
-# packages/apps/desktop/rune — open-csv Sheet
+# packages/apps/cross/rune — open-csv Sheet
 
 Native CSV/TSV editor: Rune + rune-kit `EditableGrid` over the shared
 `open-csv-core` parsing/writing. No webview. See the repo-root `AGENTS.md`

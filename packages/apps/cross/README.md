@@ -1,4 +1,4 @@
-# packages/apps/desktop — open.csv desktop app
+# packages/apps/cross — open.csv desktop app
 
 Native desktop CSV/TSV editor for [open.csv](../../../README.md). No webview —
 a single Rust binary built with Rune + rune-kit over the shared
