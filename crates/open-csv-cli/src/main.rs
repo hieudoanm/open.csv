@@ -2,6 +2,8 @@
 //!
 //! Thin clap layer; all logic lives in `open-csv-core`.
 
+mod figlet;
+
 mod csv_cmd;
 mod sqlite_cmd;
 
@@ -37,6 +39,7 @@ enum Command {
 }
 
 fn main() -> ExitCode {
+    eprintln!("{}", figlet::self_banner());
     let cli = Cli::parse();
     let result = match cli.command {
         Command::Csv { command } => csv_cmd::run(command),
