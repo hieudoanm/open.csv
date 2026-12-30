@@ -20,13 +20,3 @@ Or download a binary directly from the
 | `cli-open-csv-x86_64-apple-darwin` | macOS Intel |
 | `cli-open-csv-x86_64-pc-windows-msvc.exe` | Windows x86_64 |
 | `cli-open-csv-aarch64-pc-windows-msvc.exe` | Windows ARM64 |
-
-## Build from source
-
-```bash
-git clone https://github.com/hieudoanm/open.csv
-cd open.csv
-cargo build --release -p open-csv-cli
-```
-
-Requires a stable Rust toolchain — no other dependencies.

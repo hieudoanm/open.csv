@@ -30,21 +30,6 @@ open-csv sqlite export warehouse.db revenue out.csv
 | --- | --- |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="packages/apps/cross/rune/e2e/screenshots/dark/02-csv.png"><img alt="open-csv-sheet desktop app editing a CSV file" src="packages/apps/cross/rune/e2e/screenshots/light/02-csv.png"></picture> | ![Browser spreadsheet editors](packages/landing/screenshots/01-editors.png) |
 
-## Packages
-
-| Path                                    | What                                                           |
-| --------------------------------------- | -------------------------------------------------------------- |
-| `crates/open-csv-core`                  | Rust library — CSV sniffing/stats, SQLite helpers (`rusqlite`) |
-| `crates/open-csv-cli`                   | `open-csv` binary — thin clap layer over `open-csv-core`       |
-| `packages/landing`                      | Next.js static site → GitHub Pages (`/open.csv/`)              |
-| `packages/extensions/editors/vscode`    | VS Code extension — rainbow columns, inspect/stats, CLI bridge |
-| `packages/extensions/editors/zed`       | Zed extension — CSV slash commands (wasm)                      |
-| `packages/extensions/editors/jetbrains` | IntelliJ plugin — CSV/SQLite actions via the CLI               |
-
-The landing ships `/editors/lite` (single-grid CSV editor) and
-`/editors/full` (multi-sheet workbook) — browser apps migrated from the omni
-monorepo.
-
 ## CLI
 
 ```bash
@@ -123,23 +108,6 @@ split-CSV ZIP export).
 `/editors/full` — the multi-sheet workbook (sheet tabs, frozen panes,
 comments, fill handle, localStorage persistence).
 Both are static, client-side only, and need no account.
-
-## Development
-
-```bash
-make help          # cargo + pnpm entry points
-make build         # cargo build (workspace)
-make cli           # release build + smoke test
-make test          # cargo test + landing vitest
-make lint          # clippy -D warnings
-make landing       # next build → packages/landing/out
-make extensions    # build all three editor extensions
-make ci            # ./scripts/ci.sh — full local CI reproduction
-```
-
-pnpm 12 + Node 26 workspace for the JS side (`packages/**`); Cargo workspace
-for `crates/*` (the Zed extension is excluded — it only builds for
-`wasm32-wasip2`).
 
 ## License
 
