@@ -6,7 +6,7 @@ heuristics) — see each subdirectory's `AGENTS.md` for details.
 
 ## Layout
 
-- `editors/vscode/` (`@open.csv/open-csv-vscode`) — VS Code extension (TypeScript,
+- `editors/vscode/` (`open-csv-vscode`) — VS Code extension (TypeScript,
   esbuild, no wasm): per-column rainbow delimiter decorations
   (`opencsv.rainbow.N` theme colors), document shape report in the status
   bar, and a `child_process` bridge to the `open-csv` binary.

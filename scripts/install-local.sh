@@ -52,9 +52,9 @@ install_vscode() {
   rm -rf "$VSCODE_DIR/dist" "$VSCODE_DIR/build"
   (cd "$VSCODE_DIR" && pnpm install --frozen-lockfile && pnpm package)
   # Remove any previously installed copy, then install the fresh vsix.
-  code --uninstall-extension hieudoanm.@open.csv/open-csv-vscode >/dev/null 2>&1 || true
+  code --uninstall-extension hieudoanm.open-csv-vscode >/dev/null 2>&1 || true
   code --install-extension "$VSCODE_DIR/build/extension-vscode-open-csv.vsix"
-  echo "installed @open.csv/open-csv-vscode extension"
+  echo "installed open-csv-vscode extension"
 }
 
 install_zed() {

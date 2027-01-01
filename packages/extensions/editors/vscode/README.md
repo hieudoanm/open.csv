@@ -1,4 +1,4 @@
-# @open.csv/open-csv-vscode
+# open-csv-vscode
 
 VS Code extension for the OpenCSV CSV/SQLite toolkit — a Rainbow CSV /
 Edit CSV replacement.

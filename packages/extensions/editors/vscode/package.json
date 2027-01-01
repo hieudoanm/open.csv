@@ -1,5 +1,5 @@
 {
-  "name": "@open.csv/@open.csv/open-csv-vscode",
+  "name": "open-csv-vscode",
   "displayName": "OpenCSV",
   "description": "CSV/TSV and SQLite tools: dialect sniffing, rainbow column highlighting, stats and open-csv CLI commands \u2014 a Rainbow CSV / Edit CSV replacement",
   "version": "0.0.1",
