@@ -47,16 +47,16 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Typecheck
-        run: pnpm --filter @open-csv/landing typecheck
+        run: pnpm --filter @open.csv/landing typecheck
 
       - name: Lint
-        run: pnpm --filter @open-csv/landing lint
+        run: pnpm --filter @open.csv/landing lint
 
       - name: Test
-        run: pnpm --filter @open-csv/landing test:coverage
+        run: pnpm --filter @open.csv/landing test:coverage
 
       - name: Build
-        run: pnpm --filter @open-csv/landing build
+        run: pnpm --filter @open.csv/landing build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5.0.1

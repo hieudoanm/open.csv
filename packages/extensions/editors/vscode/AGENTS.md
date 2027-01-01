@@ -1,4 +1,4 @@
-# open-csv-vscode — Agent Guide
+# @open.csv/open-csv-vscode — Agent Guide
 
 VS Code extension (TypeScript, esbuild CJS bundle, no wasm).
 
@@ -24,7 +24,7 @@ VS Code extension (TypeScript, esbuild CJS bundle, no wasm).
 
 ## Conventions
 
-- `package.json` `name` stays unscoped (`open-csv-vscode`) — vsce rejects
+- `package.json` `name` stays unscoped (`@open.csv/open-csv-vscode`) — vsce rejects
   `@scope/*`.
 - `@types/vscode` must not exceed `engines.vscode`.
 - Rainbow decorations are capped (5000 lines) and debounced (250 ms) — keep

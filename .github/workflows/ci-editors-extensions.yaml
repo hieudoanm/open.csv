@@ -48,9 +48,9 @@ jobs:
 
       - name: Typecheck + lint + build
         run: |
-          pnpm --filter open-csv-vscode typecheck
-          pnpm --filter open-csv-vscode lint
-          pnpm --filter open-csv-vscode build
+          pnpm --filter @open.csv/open-csv-vscode typecheck
+          pnpm --filter @open.csv/open-csv-vscode lint
+          pnpm --filter @open.csv/open-csv-vscode build
 
       - name: Package extension
         run: |

@@ -79,7 +79,7 @@ while positional `<cell>` rows round-trip without a synthetic header.
 All three extensions target the same job: **replace Edit CSV + Rainbow CSV**
 with one toolkit.
 
-- **VS Code** (`open-csv-vscode`): per-column rainbow highlighting
+- **VS Code** (`@open.csv/open-csv-vscode`): per-column rainbow highlighting
   (contributed theme colors), CSV/TSV language contributions, shape inspect,
   column stats, an **editable CSV custom editor** (edit cells; add, delete,
   and move rows/columns), command-palette row/column transformations, CSV
